@@ -74,6 +74,43 @@ public class Circle implements Shape {
         return returnedValue;
     }
 
+    //scris 28 Nov Big 26
+    // Metoda pentru mutarea cercului
+    @Override
+    public void muta(double dx, double dy) {
+        centru = new Point(
+            centru.getX() + dx,
+            centru.getY() + dy
+        );
+    }
+
+    //scris 28 Nov Big 26
+    // Metoda pentru copierea cercului
+    @Override
+    public Shape copy() {
+        return new Circle(
+            new Point(centru.getX(), centru.getY()),
+            raza
+        );
+    }
+
+    @Override
+    public void actualizeazaGeometrie(Shape altaForma) {
+
+        if (!(altaForma instanceof Circle cerc)) {
+            throw new IllegalArgumentException(
+                "Nu se poate actualiza un cerc cu alt tip de forma."
+            );
+        }
+
+        this.centru = new Point(
+            cerc.getX(),
+            cerc.getY()
+        );
+
+        this.raza = cerc.getRadius();
+    }
+
     
     // 	metoda verifica daca se suprapune forma noastra (Circle) cu o alta forma Rectangle
     // scris 18 Nov Big 26

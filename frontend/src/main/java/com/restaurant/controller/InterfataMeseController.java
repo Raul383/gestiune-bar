@@ -1,5 +1,6 @@
 package com.restaurant.controller;
 
+import javafx.fxml.FXML;
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
@@ -19,10 +20,12 @@ import com.restaurant.model.Shape;
 import com.restaurant.model.Circle;
 import com.restaurant.model.Rectangle;
 
+import com.restaurant.handler.CanvasMouseHandler;
+import com.restaurant.handler.ObjectsResizeHandler;
+
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.control.Button;
 import javafx.scene.canvas.Canvas;
-import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
 import javafx.scene.control.Slider;
@@ -57,6 +60,14 @@ public class InterfataMeseController {
     @FXML private Label labelLungime;
     @FXML private Label labelLatime;
 
+    @FXML private VBox resizeOptionsPanel;
+    @FXML private VBox resizeCircleParams;
+    @FXML private VBox resizeRectangleParams;
+
+    @FXML private Slider sliderRazaResize;
+    @FXML private Slider sliderLungimeResize;
+    @FXML private Slider sliderLatimeResize;
+
     @FXML private RadioButton radioMasa;
     @FXML private RadioButton radioObstacol;
 
@@ -67,6 +78,9 @@ public class InterfataMeseController {
     private final InterfataMeseApi api = new InterfataMeseApi();
     private HartaRestaurant hartaRestaurant;
     private RestaurantTransform  restaurantTransform;
+    private Shape elementSelectat;
+
+    private ObjectsResizeHandler resizeHandler;
 
     private static final double RESTAURANT_MARGIN = 5;
 
@@ -78,10 +92,29 @@ public class InterfataMeseController {
 
         CanvasUtils.bindSizeToPane(restaurantCanvas, canvasPane, this::redrawRestaurant);
 
+        CanvasMouseHandler.getInstance().configure(
+            restaurantCanvas,
+            hartaRestaurant,
+            null
+        );
+
+        resizeHandler = new ObjectsResizeHandler(
+            hartaRestaurant,
+            this::redrawRestaurant
+        );
+
+        resizeHandler.configure(
+            sliderRazaResize,
+            sliderLungimeResize,
+            sliderLatimeResize
+        );
+        
+        /*
         System.out.println("Canvas width: " + restaurantCanvas.getWidth());
         System.out.println("Canvas height: " + restaurantCanvas.getHeight());
         System.out.println("Restaurant length: " + hartaRestaurant.getLungime());
         System.out.println("Restaurant height: " + hartaRestaurant.getInaltime());
+        */
 
         restaurantCanvas.setOnMouseClicked(event -> {
             if (restaurantTransform == null) return;
@@ -91,12 +124,10 @@ public class InterfataMeseController {
                 event.getY()
             );
 
-            if (modeGroup.getSelectedToggle() == btnDraw) {
+            if (btnDraw.isSelected()) {
                 adaugaElement(point);
-            } else if (modeGroup.getSelectedToggle() == btnSelect) {
-                infoLabel.setText(
-                    "X: " + point.getX() + " m | Y: " + point.getY() + " m"
-                );
+            } else if (btnSelect.isSelected()) {
+                selecteazaElement(point);
             }
         });
 
@@ -172,8 +203,9 @@ public class InterfataMeseController {
             RESTAURANT_MARGIN
         );
 
+        CanvasMouseHandler.getInstance().setRestaurantTransform(restaurantTransform);
 
-        RestaurantRenderer.drawRestaurant(restaurantCanvas, hartaRestaurant, restaurantTransform, RESTAURANT_MARGIN);
+        RestaurantRenderer.drawRestaurant(restaurantCanvas, hartaRestaurant, restaurantTransform, elementSelectat, RESTAURANT_MARGIN);
     }
 
     private void adaugaElement(Point point) {
@@ -227,49 +259,24 @@ public class InterfataMeseController {
 
         return -1;
     }
-/* 
-    private void gestioneazaRezultat(int rezultat, Shape forma, Point point) {
-        if (rezultat == 0) {
-            afiseazaDetaliiElementAdaugat(forma, point);
-            redrawRestaurant();
+
+    private void selecteazaElement(Point point) {
+        elementSelectat = hartaRestaurant.gasesteElementLa(
+            point.getX(),
+            point.getY()
+        );
+
+        resizeHandler.setElementSelectat(elementSelectat);
+
+        resizeHandler.actualizeazaVizibilitateRedimensionare(elementSelectat, resizeOptionsPanel, resizeCircleParams, resizeRectangleParams);
+
+        if (elementSelectat == null) {
+            infoLabel.setText("Niciun element selectat.");
         } else {
-            infoLabel.setText("Poziție invalidă! Elementul nu poate fi plasat aici.");
-        }
-    }
-
-    private void afiseazaDetaliiElementAdaugat(Shape forma, Point point) {
-        System.out.println("\n========== ELEMENT ADAUGAT ==========");
-        System.out.printf(
-            "Coordonate click: X = %.2f m, Y = %.2f m%n",
-            point.getX(), point.getY()
-        );
-
-        if (forma instanceof Circle cerc) {
-            System.out.println("Tip: Cerc");
-            System.out.printf(
-                "Centru: X = %.2f m, Y = %.2f m%n",
-                cerc.getX(), cerc.getY()
-            );
-            System.out.printf("Raza: %.2f m%n", cerc.getRadius());
-
-        } else if (forma instanceof Rectangle dreptunghi) {
-            System.out.println("Tip: Dreptunghi");
-            System.out.printf(
-                "X minim: %.2f m | X maxim: %.2f m%n",
-                dreptunghi.getXMin(), dreptunghi.getXMax()
-            );
-            System.out.printf(
-                "Y minim: %.2f m | Y maxim: %.2f m%n",
-                dreptunghi.getYMin(), dreptunghi.getYMax()
-            );
+            infoLabel.setText("Element selectat.");
         }
 
-        System.out.printf(
-            "Dimensiuni restaurant: X = %.2f m, Y = %.2f m%n",
-            hartaRestaurant.getLungime(),
-            hartaRestaurant.getInaltime()
-        );
-        System.out.println("=====================================\n");
+        redrawRestaurant();
     }
-*/
+
 }

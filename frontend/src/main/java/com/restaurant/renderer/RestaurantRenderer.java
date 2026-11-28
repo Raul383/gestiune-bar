@@ -29,7 +29,8 @@ public class RestaurantRenderer {
     public static void drawRestaurant(
             Canvas canvas,
             HartaRestaurant restaurant,
-             RestaurantTransform transform,
+            RestaurantTransform transform,
+            Shape elementSelectat,
             double margin) {
 
         double lungime = restaurant.getLungime();
@@ -83,6 +84,11 @@ public class RestaurantRenderer {
         for (Shape masa : restaurant.getMese()) {
             drawShape(gc, masa, transform);
         }
+
+        gc.setStroke(Color.GOLD);
+        gc.setLineWidth(3);
+        
+        drawShape(gc, elementSelectat, transform);
 
     }
 
