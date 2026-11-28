@@ -109,13 +109,6 @@ public class InterfataMeseController {
             sliderLatimeResize
         );
         
-        /*
-        System.out.println("Canvas width: " + restaurantCanvas.getWidth());
-        System.out.println("Canvas height: " + restaurantCanvas.getHeight());
-        System.out.println("Restaurant length: " + hartaRestaurant.getLungime());
-        System.out.println("Restaurant height: " + hartaRestaurant.getInaltime());
-        */
-
         restaurantCanvas.setOnMouseClicked(event -> {
             if (restaurantTransform == null) return;
 
@@ -205,7 +198,7 @@ public class InterfataMeseController {
 
         CanvasMouseHandler.getInstance().setRestaurantTransform(restaurantTransform);
 
-        RestaurantRenderer.drawRestaurant(restaurantCanvas, hartaRestaurant, restaurantTransform, elementSelectat, RESTAURANT_MARGIN);
+        RestaurantRenderer.drawRestaurant(restaurantCanvas, hartaRestaurant, restaurantTransform, elementSelectat, CanvasMouseHandler.getInstance().getElementGhost(), RESTAURANT_MARGIN);
     }
 
     private void adaugaElement(Point point) {

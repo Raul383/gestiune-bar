@@ -92,5 +92,38 @@ public class RestaurantRenderer {
 
     }
 
+    public static void drawRestaurant(
+            Canvas canvas,
+            HartaRestaurant restaurant,
+            RestaurantTransform transform,
+            Shape elementSelectat,
+            Shape elementGhost,
+            double margin) {
+
+        // Desenarea normală a restaurantului
+        drawRestaurant(
+                canvas,
+                restaurant,
+                transform,
+                elementSelectat,
+                margin
+        );
+
+        // Desenarea copiei temporare
+        if (elementGhost != null) {
+            GraphicsContext gc = canvas.getGraphicsContext2D();
+
+            gc.save();
+
+            gc.setGlobalAlpha(0.65);
+            gc.setStroke(Color.DARKGREEN);
+            gc.setLineWidth(2.5);
+            gc.setLineDashes(8, 5);
+
+            drawShape(gc, elementGhost, transform);
+
+            gc.restore();
+        }
+    }
 
 }

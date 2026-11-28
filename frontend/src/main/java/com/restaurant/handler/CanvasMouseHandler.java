@@ -4,6 +4,7 @@ package com.restaurant.handler;
 import com.restaurant.model.HartaRestaurant;
 import com.restaurant.model.Point;
 import com.restaurant.model.Shape;
+import com.restaurant.renderer.RestaurantRenderer;
 import com.restaurant.renderer.RestaurantTransform;
 
 import javafx.scene.canvas.Canvas;
@@ -23,6 +24,8 @@ public final class CanvasMouseHandler {
 
     // Starea selectiei si a drag-and-drop-ului
     private Shape elementSelectat;
+    private Shape elementGhost;
+
     private Point punctInitialMouse;
     private boolean dragging;
 
@@ -64,6 +67,12 @@ public final class CanvasMouseHandler {
         );
 
         dragging = elementSelectat != null;
+
+        if (dragging) {
+            // Copia rămâne separată de obiectul din model.
+            elementGhost = elementSelectat.copy();
+            redraw();
+        }
     }
 
     // Deplasarea mouse-ului
@@ -78,6 +87,10 @@ public final class CanvasMouseHandler {
         double deltaX = punctCurentMouse.getX() - punctInitialMouse.getX();
         double deltaY = punctCurentMouse.getY() - punctInitialMouse.getY();
 
+        elementGhost = elementSelectat.copy();
+        elementGhost.muta(deltaX, deltaY);
+
+        redraw();
         // Urmeaza sa implementam deplasarea temporara.
     }
 
@@ -105,6 +118,11 @@ public final class CanvasMouseHandler {
 
         dragging = false;
         punctInitialMouse = null;
+
+        dragging = false;
+        elementGhost = null;
+
+        redraw();
         //punctInitialElement = null;
 
         // Aici vom solicita redesenarea Canvas-ului.
@@ -113,4 +131,26 @@ public final class CanvasMouseHandler {
     public void setRestaurantTransform(RestaurantTransform restaurantTransform) {
         this.restaurantTransform = restaurantTransform;
     }
+
+    public Shape getElementGhost() {
+        return elementGhost;
+    }
+
+    public Shape getElementSelectat() {
+        return elementSelectat;
+    }
+
+    private void redraw() {
+        if (canvas == null || restaurantTransform == null) return;
+
+        RestaurantRenderer.drawRestaurant(
+            canvas,
+            hartaRestaurant,
+            restaurantTransform,
+            elementSelectat,
+            elementGhost,
+            5
+        );
+    }
+
 }
