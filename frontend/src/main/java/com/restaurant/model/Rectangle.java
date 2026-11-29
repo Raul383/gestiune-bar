@@ -76,6 +76,50 @@ public class Rectangle implements Shape{
         return returnedValue;
     }
 
+    // metoda facuta sa se mute Dreptunghiul
+    // scris 28 NOV BIG 26
+    @Override
+    public void muta(double dx, double dy) {
+        corner1 = new Point(
+            corner1.getX() + dx,
+            corner1.getY() + dy
+        );
+
+        corner2 = new Point(
+            corner2.getX() + dx,
+            corner2.getY() + dy
+        );
+    }
+
+    // metoda facuta sa se copieze Dreptunghiul
+    // scris 28 NOV BIG 26
+    @Override
+    public Shape copy() {
+        return new Rectangle(
+            new Point(corner1.getX(), corner1.getY()),
+            new Point(corner2.getX(), corner2.getY())
+        );
+    }
+
+    @Override
+    public void actualizeazaGeometrie(Shape altaForma) {
+
+        if (!(altaForma instanceof Rectangle dreptunghi)) {
+            throw new IllegalArgumentException(
+                "Nu se poate actualiza un dreptunghi cu alt tip de forma."
+            );
+        }
+
+        this.corner1 = new Point(
+            dreptunghi.getCorner1().getX(),
+            dreptunghi.getCorner1().getY()
+        );
+
+        this.corner2 = new Point(
+            dreptunghi.getCorner2().getX(),
+            dreptunghi.getCorner2().getY()
+        );
+    }
 
     // 	metoda verifica daca se suprapune forma noastra (Rectangle) cu o alta forma Rectangle
     // scris 18 Nov Big 26
@@ -123,6 +167,22 @@ public class Rectangle implements Shape{
     // Getter scris in 26 Nov Big 26
     public double getWidth() {
         return xMax() - xMin();
+    }
+
+    // Setter scris in 28 Nov Big 26
+    public void setDimensions(double lungime, double latime) {
+        double centruX = (xMin() + xMax()) / 2;
+        double centruY = (yMin() + yMax()) / 2;
+
+        this.corner1 = new Point(
+            centruX - lungime / 2,
+            centruY - latime / 2
+        );
+
+        this.corner2 = new Point(
+            centruX + lungime / 2,
+            centruY + latime / 2
+        );
     }
 
 }
