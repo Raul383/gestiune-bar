@@ -41,7 +41,14 @@ public final class ToggleUtils {
         Label label,
         Map<Toggle, String> textMap) {
 
+
+
         group.selectedToggleProperty().addListener((obs, oldToggle, newToggle) -> {
+
+            if (newToggle == null) {
+                return;
+            }
+
             String text = textMap.get(newToggle);
 
             if (text != null) {
@@ -50,10 +57,14 @@ public final class ToggleUtils {
         });
 
         // Setăm textul inițial
-        String initialText = textMap.get(group.getSelectedToggle());
+        Toggle initialToggle = group.getSelectedToggle();
 
-        if (initialText != null) {
-            label.setText(initialText);
+        if (initialToggle != null) {
+            String initialText = textMap.get(initialToggle);
+
+            if (initialText != null) {
+                label.setText(initialText);
+            }
         }
     }
 
@@ -71,6 +82,12 @@ public final class ToggleUtils {
                 node.setManaged(false);
             });
 
+
+            // Dacă nu există selecție, toate rămân ascunse
+            if (newToggle == null) {
+                return;
+            }
+
             // Afișăm elementul corespunzător selecției
             Node selectedNode = visibilityMap.get(newToggle);
 
@@ -80,8 +97,17 @@ public final class ToggleUtils {
             }
         });
 
+
         // Aplicăm starea inițială
-        Node selectedNode = visibilityMap.get(group.getSelectedToggle());
+        Toggle initialToggle = group.getSelectedToggle();
+
+        Node selectedNode;
+
+        if (initialToggle == null){
+            selectedNode = null;
+        } else {
+            selectedNode = visibilityMap.get(initialToggle);
+        }
 
         visibilityMap.values().forEach(node -> {
             boolean selected = node == selectedNode;

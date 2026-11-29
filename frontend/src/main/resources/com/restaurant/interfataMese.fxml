@@ -13,6 +13,8 @@
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.control.Tooltip?>
 
 <BorderPane id="interfataMeseView" styleClass="app-root" xmlns="http://javafx.com/javafx/17.0.2" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.restaurant.controller.InterfataMeseController">
     <top>
@@ -56,7 +58,31 @@
 
                     <!-- Panoul secundar: apare doar când Draw este selectat -->
                     <VBox fx:id="drawOptionsPanel" managed="false" spacing="10" style="-fx-padding: 10;" visible="false">
-                        <Label style="-fx-font-weight: bold;" text="Formă de desenat:" />
+                        <!--
+                            <Label style="-fx-font-weight: bold;" text="Formă de desenat:" />
+                        -->
+                        
+                        <HBox alignment="CENTER_LEFT" spacing="5">
+                            <Label text="Formă de desenat:"
+                                style="-fx-font-weight: bold;" />
+
+                            <Region HBox.hgrow="ALWAYS" />
+
+                            <ToggleButton fx:id="btnLockDrawing"
+                                        text="🔓"
+                                        minWidth="35"
+                                        prefWidth="35"
+                                        maxWidth="35"
+                                        minHeight="35"
+                                        prefHeight="35"
+                                        maxHeight="35"
+                                        focusTraversable="false"
+                                        styleClass="lock-button">
+                                <tooltip>
+                                    <Tooltip text="Blochează desenarea" />
+                                </tooltip>
+                            </ToggleButton>
+                        </HBox>
                         <HBox spacing="10">
                             <ToggleButton fx:id="btnCircle" focusTraversable="false" minWidth="35.0" prefWidth="60" text="○" />
                             <ToggleButton fx:id="btnRectangle" focusTraversable="false" minWidth="35.0" prefWidth="60" text="□" />
@@ -79,61 +105,73 @@
                             <Label fx:id="labelLatime" text="1.0 m" />
                         </VBox>
                     </VBox>
-                
-                    <Separator />
 
-                    <!-- Panou pentru redimensionarea elementului selectat -->
-                    <VBox fx:id="resizeOptionsPanel"
-                        managed="false"
-                        visible="false"
-                        spacing="10"
-                        style="-fx-padding: 10;">
+                    <VBox fx:id="resizeOptionsPanel" spacing="10" visible="false" managed="false">
 
-                        <Label text="Redimensionare element selectat:"
-                            style="-fx-font-weight: bold;" />
+                        <!-- Opțiuni de blocare -->
+                        <HBox alignment="CENTER_LEFT" spacing="5">
+                            <Label text="Opțiuni de selecție:"
+                                style="-fx-font-weight: bold;"/>
 
-                        <!-- Parametri pentru CERC -->
-                        <VBox fx:id="resizeCircleParams"
-                            managed="false"
-                            visible="false"
-                            spacing="5">
+                            <Region HBox.hgrow="ALWAYS"/>
 
-                            <Label text="Rază (m):" />
+                            <ToggleButton fx:id="btnLockMove"
+                                        text="🔓"
+                                        minWidth="35"
+                                        prefWidth="35"
+                                        maxWidth="35"
+                                        minHeight="35"
+                                        prefHeight="35"
+                                        maxHeight="35"
+                                        focusTraversable="false"
+                                        styleClass="lock-button"
+                                        >
+                                <tooltip>
+                                    <Tooltip text="Blochează mutarea"/>
+                                </tooltip>
+                            </ToggleButton>
 
-                            <Slider fx:id="sliderRazaResize"
-                                    min="0.1"
-                                    max="5.0"
-                                    value="1.0"
-                                    showTickLabels="true"
-                                    showTickMarks="true" />
+                            <ToggleButton fx:id="btnLockResize"
+                                        text="🔓"
+                                        minWidth="35"
+                                        prefWidth="35"
+                                        maxWidth="35"
+                                        minHeight="35"
+                                        prefHeight="35"
+                                        maxHeight="35"
+                                        focusTraversable="false"
+                                        styleClass="lock-button"
+                                        >
+                                <tooltip>
+                                    <Tooltip text="Blochează redimensionarea"/>
+                                </tooltip>
+                            </ToggleButton>
+                        </HBox>
+
+                        <Separator/>
+
+                        <Label text="Redimensionare element selectat"/>
+
+                        <!-- Parametri cerc -->
+                        <VBox fx:id="resizeCircleParams" spacing="5" visible="false" managed="false">
+
+                            <Label text="Rază (m):"/>
+                            <Slider fx:id="sliderRazaResize" min="0.1" max="5.0" value="0.5" showTickLabels="true" showTickMarks="true" />
                         </VBox>
 
-                        <!-- Parametri pentru DREPTUNGHI -->
-                        <VBox fx:id="resizeRectangleParams"
-                            managed="false"
-                            visible="false"
-                            spacing="5">
+                        <!-- Parametri dreptunghi -->
+                        <VBox fx:id="resizeRectangleParams" spacing="5" visible="false" managed="false">
 
-                            <Label text="Lungime (X) (m):" />
+                            <Label text="Lungime (m):"/>
+                            <Slider fx:id="sliderLungimeResize" min="0.1" max="5.0" value="1.0" showTickLabels="true" showTickMarks="true"/>
 
-                            <Slider fx:id="sliderLungimeResize"
-                                    min="0.1"
-                                    max="5.0"
-                                    value="1.0"
-                                    showTickLabels="true"
-                                    showTickMarks="true" />
-
-                            <Label text="Lățime (Y) (m):" />
-
-                            <Slider fx:id="sliderLatimeResize"
-                                    min="0.1"
-                                    max="5.0"
-                                    value="1.0"
-                                    showTickLabels="true"
-                                    showTickMarks="true" />
+                            <Label text="Lățime (m):"/>
+                            <Slider fx:id="sliderLatimeResize" min="0.1" max="5.0" value="1.0" showTickLabels="true" showTickMarks="true"/>
                         </VBox>
 
                     </VBox>
+                
+                    <Separator />
 
                     <!-- Zona de info / debug -->
                     <Label fx:id="infoLabel" style="-fx-padding: 10;" text="Selectează o formă..." wrapText="true" />

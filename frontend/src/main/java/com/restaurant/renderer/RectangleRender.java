@@ -3,7 +3,6 @@ package com.restaurant.renderer;
 import com.restaurant.model.Point;
 import com.restaurant.model.Rectangle;
 import javafx.scene.canvas.GraphicsContext;
-import javafx.scene.paint.Color;
 
 public class RectangleRender implements ShapeRenderer<Rectangle> {
 

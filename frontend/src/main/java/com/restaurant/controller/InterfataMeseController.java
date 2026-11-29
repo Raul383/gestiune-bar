@@ -2,7 +2,6 @@ package com.restaurant.controller;
 
 import javafx.fxml.FXML;
 import java.io.IOException;
-import java.util.List;
 import java.util.Map;
 
 import com.restaurant.App;
@@ -19,7 +18,7 @@ import com.restaurant.model.Point;
 import com.restaurant.model.Shape;
 import com.restaurant.model.Circle;
 import com.restaurant.model.Rectangle;
-
+import com.restaurant.handler.ButtonHandler;
 import com.restaurant.handler.CanvasMouseHandler;
 import com.restaurant.handler.ObjectsResizeHandler;
 
@@ -32,6 +31,7 @@ import javafx.scene.control.Slider;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.VBox;
 
 
@@ -50,6 +50,9 @@ public class InterfataMeseController {
     @FXML private VBox drawOptionsPanel;
     @FXML private ToggleButton btnCircle;
     @FXML private ToggleButton btnRectangle;
+    @FXML private ToggleButton btnLockDrawing;
+    @FXML private ToggleButton btnLockMove;
+    @FXML private ToggleButton btnLockResize;
 
     @FXML private VBox circleParams;
     @FXML private VBox rectangleParams;
@@ -98,6 +101,8 @@ public class InterfataMeseController {
             null
         );
 
+        CanvasMouseHandler.setMargin(RESTAURANT_MARGIN);
+
         resizeHandler = new ObjectsResizeHandler(
             hartaRestaurant,
             this::redrawRestaurant
@@ -124,12 +129,20 @@ public class InterfataMeseController {
             }
         });
 
+        ButtonHandler.configureMoveLock(btnLockMove, infoLabel);
+
+        ButtonHandler.configureResizeLock(
+            btnLockResize, infoLabel, resizeHandler
+        );
+
+        ButtonHandler.configureDrawingLock(btnLockDrawing, btnCircle, btnRectangle, sliderRaza, sliderLungime, sliderLatime, infoLabel);
+
         // Grupăm butoanele Select și Draw ca să fie mutual exclusive
         // utilizare dai grupul, dupa butonul default si dupa butoanele
         ButtonUtils.addToToggleGroup(modeGroup, btnSelect, btnSelect, btnDraw);
 
         // Grupăm butoanele de formă
-        ButtonUtils.addToToggleGroup(shapeGroup, btnCircle, btnCircle, btnRectangle);
+        ButtonUtils.addToToggleGroup(shapeGroup, btnCircle, btnCircle, btnRectangle, btnLockDrawing);
 
         // Grup nou: Masă / Obstacol
         ButtonUtils.addToToggleGroup( tipGroup, radioMasa, radioMasa, radioObstacol);
@@ -137,15 +150,25 @@ public class InterfataMeseController {
         // legările pentru butoane pătrate
         ButtonUtils.makeSquare( btnSelect, btnDraw, btnResize, btnSave, btnCircle, btnRectangle);
 
-
+        ButtonUtils.bindFontSizeToWidth(
+            0.35,
+            btnSelect, btnDraw, btnResize, btnSave, btnCircle, btnRectangle
+        );
         // Ascultăm schimbările modului pentru a arăta/ascunde panoul de desen
         ToggleUtils.bindVisibilityToSelection(modeGroup, btnDraw, drawOptionsPanel);
+
+        ToggleUtils.bindVisibilityToSelection(
+            modeGroup,
+            btnSelect,
+            resizeOptionsPanel
+        );
 
         // Ascultăm schimbările formei selectate
         ToggleUtils.bindTextToSelection(shapeGroup, infoLabel,
             Map.of(
                 btnCircle, "Formă selectată: Cerc",
-                btnRectangle, "Formă selectată: Pătrat"
+                btnRectangle, "Formă selectată: Pătrat",
+                btnLockDrawing, "Desenatul este dezactivat"
                 ));
 
         // Listener pentru feedback
@@ -178,6 +201,7 @@ public class InterfataMeseController {
         App.setRoot("Dashboard");
     }
 
+    // metoda scrisa 28 Nov Big 26
     private void redrawRestaurant() {
         if (hartaRestaurant == null) {
             return;
@@ -208,7 +232,8 @@ public class InterfataMeseController {
             return;
         }
 
-        int rezultat = adaugaInRestaurant(forma);
+        //int rezultat = adaugaInRestaurant(forma);
+        adaugaInRestaurant(forma);
 
         redrawRestaurant();
         //gestioneazaRezultat(rezultat, forma, point);
@@ -253,6 +278,7 @@ public class InterfataMeseController {
         return -1;
     }
 
+    // metoda adaugata 28 NOV big 26
     private void selecteazaElement(Point point) {
         elementSelectat = hartaRestaurant.gasesteElementLa(
             point.getX(),
