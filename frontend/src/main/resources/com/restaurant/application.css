@@ -61,3 +61,80 @@
 .secondary-button:hover {
     -fx-background-color: #d6e2eb;
 }
+
+.dashboard-root,
+.dashboard-content {
+    -fx-background-color: #faf6f1;
+}
+
+.dashboard-sidebar {
+    -fx-background-color: #30241f;
+    -fx-padding: 30 18 24 18;
+    -fx-border-color: transparent #49352b transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+
+.dashboard-brand {
+    -fx-text-fill: #f8ede2;
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 12;
+}
+
+.dashboard-nav-button {
+    -fx-alignment: center-left;
+    -fx-min-height: 44px;
+    -fx-pref-height: 44px;
+    -fx-padding: 10 14;
+    -fx-graphic-text-gap: 14px;
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 8px;
+    -fx-border-color: transparent;
+    -fx-border-width: 1px;
+    -fx-border-radius: 8px;
+    -fx-text-fill: #d9c7bb;
+    -fx-font-size: 14px;
+    -fx-cursor: hand;
+}
+
+.dashboard-nav-icon {
+    -fx-fill: transparent;
+    -fx-stroke: #c4aa99;
+    -fx-stroke-width: 1.6px;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.dashboard-nav-button:hover {
+    -fx-background-color: #473127;
+    -fx-text-fill: #fff2e7;
+}
+
+.dashboard-nav-button:pressed {
+    -fx-background-color: #654432;
+}
+
+.dashboard-nav-active {
+    -fx-background-color: #925e43;
+    -fx-text-fill: #fff5ec;
+    -fx-font-weight: bold;
+}
+
+.dashboard-nav-active .dashboard-nav-icon {
+    -fx-stroke: #ffe9d6;
+}
+
+.dashboard-nav-button:focused {
+    -fx-border-color: #d19a72;
+}
+
+.dashboard-content {
+    -fx-padding: 40;
+}
+
+.dashboard-message-title {
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #513b2e;
+}

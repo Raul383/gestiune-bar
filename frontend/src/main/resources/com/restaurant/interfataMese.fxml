@@ -82,6 +82,59 @@
                 
                     <Separator />
 
+                    <!-- Panou pentru redimensionarea elementului selectat -->
+                    <VBox fx:id="resizeOptionsPanel"
+                        managed="false"
+                        visible="false"
+                        spacing="10"
+                        style="-fx-padding: 10;">
+
+                        <Label text="Redimensionare element selectat:"
+                            style="-fx-font-weight: bold;" />
+
+                        <!-- Parametri pentru CERC -->
+                        <VBox fx:id="resizeCircleParams"
+                            managed="false"
+                            visible="false"
+                            spacing="5">
+
+                            <Label text="Rază (m):" />
+
+                            <Slider fx:id="sliderRazaResize"
+                                    min="0.1"
+                                    max="5.0"
+                                    value="1.0"
+                                    showTickLabels="true"
+                                    showTickMarks="true" />
+                        </VBox>
+
+                        <!-- Parametri pentru DREPTUNGHI -->
+                        <VBox fx:id="resizeRectangleParams"
+                            managed="false"
+                            visible="false"
+                            spacing="5">
+
+                            <Label text="Lungime (X) (m):" />
+
+                            <Slider fx:id="sliderLungimeResize"
+                                    min="0.1"
+                                    max="5.0"
+                                    value="1.0"
+                                    showTickLabels="true"
+                                    showTickMarks="true" />
+
+                            <Label text="Lățime (Y) (m):" />
+
+                            <Slider fx:id="sliderLatimeResize"
+                                    min="0.1"
+                                    max="5.0"
+                                    value="1.0"
+                                    showTickLabels="true"
+                                    showTickMarks="true" />
+                        </VBox>
+
+                    </VBox>
+
                     <!-- Zona de info / debug -->
                     <Label fx:id="infoLabel" style="-fx-padding: 10;" text="Selectează o formă..." wrapText="true" />
                 </VBox>

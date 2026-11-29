@@ -5,8 +5,7 @@ import javafx.scene.control.Label;
 
 public class DashboardRenderer {
 
-    public void render(ScreenContent content, Label titleLabel, Label descriptionLabel) {
+    public void render(ScreenContent content, Label titleLabel) {
         titleLabel.setText(content.title());
-        descriptionLabel.setText(content.description());
     }
 }

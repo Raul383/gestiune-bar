@@ -44,6 +44,31 @@ public class HartaRestaurant {
         return returnedValue;
     }
 
+    private boolean verificaLoc(
+            ArrayList<Shape> existente,
+            Shape obiect,
+            Shape formaExclusa) {
+
+        boolean interior = obiect.esteInInterior(lungime, inaltime);
+        
+        boolean returnedValue;
+        returnedValue = true;
+        // Verificam daca forma se afla in interiorul restaurantului
+        if (!interior) {
+            System.out.println("RESPINS: in afara restaurantului");
+            returnedValue = false;
+        }
+
+        // Verificam suprapunerile, ignorand forma exclusa
+        for (Shape s : existente) {
+            if (s != formaExclusa && s.seSuprapune(obiect)) {
+                returnedValue = false;
+                break;
+            }
+        }
+        return returnedValue;
+    }
+
     // gaseste un element dupa coordonate (mun la selectia elementelor)
     public Shape gasesteElementLa(double x, double y) {
         for (Shape s : mese) {
@@ -254,6 +279,83 @@ public class HartaRestaurant {
     {
         Circle masa = new Circle( raza, point);
         return addMasa(masa);
+    }
+
+    // metoda scrisa in 28 Nov Big 26
+    // metoda pentru mutarea formelor
+    public boolean moveElement(Shape element, Point punctInitial, Point punctFinal) {
+
+        boolean returnedValue;
+
+        double dx = punctFinal.getX() - punctInitial.getX();
+        double dy = punctFinal.getY() - punctInitial.getY();
+
+        returnedValue = moveElement(element, dx, dy);
+        return returnedValue;
+    }
+
+    // metoda scrisa in 28 Nov Big 26
+    // metoda pentru mutarea formelor
+    public boolean moveElement(Shape element, double dx, double dy) {
+
+        boolean returnedValue;
+        returnedValue = true;
+
+        // Verificam daca elementul exista in restaurant
+        boolean esteMasa = mese.contains(element);
+        boolean esteObstacol = obstacole.contains(element);
+
+        if (!esteMasa && !esteObstacol) {
+            returnedValue = false;
+        } else {
+            // Cream o copie pentru a testa noua pozitie
+            Shape formaNoua = element.copy();
+            formaNoua.muta(dx, dy);
+
+            // Verificam suprapunerile cu mesele
+            boolean pozitieValidaMese = verificaLoc(mese, formaNoua, element);
+
+            // Verificam suprapunerile cu obstacolele
+            boolean pozitieValidaObstacole = verificaLoc(obstacole, formaNoua, element);
+
+            // Daca pozitia este invalida in oricare dintre liste,
+            // nu permitem mutarea
+            if (!pozitieValidaMese || !pozitieValidaObstacole) {
+                returnedValue = false;
+            } else {
+                // Aplicam mutarea doar daca ambele verificari au reusit
+                element.muta(dx, dy);
+            };
+        }
+        return returnedValue;
+    }
+
+    // metoda scrisa big 26
+    public boolean redimensioneazaElement(Shape element, Shape formaNoua) {
+
+        boolean returnedValue = false;
+
+        boolean existaElement =
+                mese.contains(element) || obstacole.contains(element);
+
+        if (existaElement && formaNoua != null
+                && element.getClass() == formaNoua.getClass()) {
+
+            boolean pozitieValidaMese =
+                    verificaLoc(mese, formaNoua, element);
+
+            boolean pozitieValidaObstacole =
+                    verificaLoc(obstacole, formaNoua, element);
+
+            if (pozitieValidaMese && pozitieValidaObstacole) {
+
+                element.actualizeazaGeometrie(formaNoua);
+
+                returnedValue = true;
+            }
+        }
+
+        return returnedValue;
     }
 
     // metoda pentru a modifica dimensiunile restaurantului soft (adica nu sterge nimic fara sa il returneze)
