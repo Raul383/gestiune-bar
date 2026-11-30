@@ -7,11 +7,13 @@ import com.restaurant.model.Shape;
 import com.restaurant.renderer.RestaurantRenderer;
 import com.restaurant.renderer.RestaurantTransform;
 
+import com.restaurant.constants.ConstantsMese;
+
 import javafx.scene.canvas.Canvas;
 import javafx.scene.input.MouseEvent;
 
 
-public final class CanvasMouseHandler {
+public final class CanvasMouseHandler implements ConstantsMese{
 
     // Singleton
     private static final CanvasMouseHandler INSTANCE =
@@ -31,18 +33,12 @@ public final class CanvasMouseHandler {
 
     private boolean moveEnabled = true;
 
-    private static double  RESTAURANT_MARGIN = 5;
-
     // Constructor privat
     private CanvasMouseHandler() {
     }
 
     public static CanvasMouseHandler getInstance() {
         return INSTANCE;
-    }
-
-    public static void setMargin(double margin){
-        RESTAURANT_MARGIN = margin;
     }
 
     // Configurarea Canvas-ului
@@ -159,11 +155,6 @@ public final class CanvasMouseHandler {
         return elementSelectat;
     }
 
-    public static  double getMargin()
-    {
-        return  RESTAURANT_MARGIN;
-    }
-
     private void redraw() {
         if (canvas == null || restaurantTransform == null) return;
 
@@ -173,7 +164,7 @@ public final class CanvasMouseHandler {
             restaurantTransform,
             elementSelectat,
             elementGhost,
-            RESTAURANT_MARGIN
+            CanvasMouseHandler.RESTAURANT_MARGIN
         );
     }
 

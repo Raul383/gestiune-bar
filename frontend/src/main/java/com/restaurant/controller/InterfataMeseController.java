@@ -1,11 +1,14 @@
 package com.restaurant.controller;
 
+import com.restaurant.constants.ConstantsMese;
+
 import javafx.fxml.FXML;
 import java.io.IOException;
 import java.util.Map;
 
 import com.restaurant.App;
 import com.restaurant.api.InterfataMeseApi;
+import com.restaurant.constants.ConstantsMese;
 import com.restaurant.model.HartaRestaurant;
 import com.restaurant.renderer.RestaurantRenderer;
 import com.restaurant.renderer.RestaurantTransform;
@@ -20,6 +23,7 @@ import com.restaurant.model.Circle;
 import com.restaurant.model.Rectangle;
 import com.restaurant.handler.ButtonHandler;
 import com.restaurant.handler.CanvasMouseHandler;
+import com.restaurant.handler.MenuHandler;
 import com.restaurant.handler.ObjectsResizeHandler;
 
 import javafx.scene.layout.AnchorPane;
@@ -27,15 +31,16 @@ import javafx.scene.control.Button;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Slider;
+import javafx.scene.control.SplitPane;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
-import javafx.scene.control.Tooltip;
 import javafx.scene.layout.VBox;
 
 
-public class InterfataMeseController {
+public class InterfataMeseController implements ConstantsMese {
 
     @FXML private AnchorPane canvasPane;
     @FXML private Canvas restaurantCanvas;
@@ -74,6 +79,12 @@ public class InterfataMeseController {
     @FXML private RadioButton radioMasa;
     @FXML private RadioButton radioObstacol;
 
+    @FXML private Button btnVerificaComanda;
+    @FXML private ToggleButton btnAscundeMeniu;
+
+    @FXML private ScrollPane menuScrollPane;
+    @FXML private SplitPane mainSplitPane;
+
     private final ToggleGroup modeGroup = new ToggleGroup();
     private final ToggleGroup shapeGroup = new ToggleGroup();
     private final ToggleGroup tipGroup = new ToggleGroup();
@@ -84,6 +95,8 @@ public class InterfataMeseController {
     private Shape elementSelectat;
 
     private ObjectsResizeHandler resizeHandler;
+
+    private MenuHandler menuHandler;
 
     private static final double RESTAURANT_MARGIN = 5;
 
@@ -100,8 +113,43 @@ public class InterfataMeseController {
             hartaRestaurant,
             null
         );
+        
+        //menuDivider = mainSplitPane.getDividers().get(0);
 
-        CanvasMouseHandler.setMargin(RESTAURANT_MARGIN);
+        menuHandler = new MenuHandler(
+        mainSplitPane,
+        menuScrollPane,
+        btnAscundeMeniu
+);
+        /* 
+        btnAscundeMeniu.setOnAction(event -> {
+
+            boolean ascunde = btnAscundeMeniu.isSelected();
+
+            if (ascunde) {
+
+                // Salvăm poziția actuală a separatorului.
+                menuDividerPosition =
+                        mainSplitPane.getDividerPositions()[0];
+
+                // Eliminăm temporar meniul din SplitPane.
+                mainSplitPane.getItems().remove(menuScrollPane);
+
+                btnAscundeMeniu.setText("Arată meniu");
+
+            } else {
+
+                // Adăugăm meniul înapoi.
+                mainSplitPane.getItems().add(menuScrollPane);
+
+                // Restaurăm poziția separatorului după actualizarea layout-ului.
+                javafx.application.Platform.runLater(() -> {
+                    mainSplitPane.setDividerPositions(menuDividerPosition);
+                });
+
+                btnAscundeMeniu.setText("Ascunde meniu");
+            }
+        });*/
 
         resizeHandler = new ObjectsResizeHandler(
             hartaRestaurant,
@@ -217,7 +265,7 @@ public class InterfataMeseController {
             restaurantCanvas.getHeight(),
             hartaRestaurant.getLungime(),
             hartaRestaurant.getInaltime(),
-            RESTAURANT_MARGIN
+            ConstantsMese.RESTAURANT_MARGIN
         );
 
         CanvasMouseHandler.getInstance().setRestaurantTransform(restaurantTransform);

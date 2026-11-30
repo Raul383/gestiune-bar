@@ -9,12 +9,15 @@
 <?import javafx.scene.control.Slider?>
 <?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.Tooltip?>
+
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.VBox?>
 <?import javafx.scene.layout.Region?>
-<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.VBox?>
+
+<?import javafx.geometry.Insets?>
 
 <BorderPane id="interfataMeseView" styleClass="app-root" xmlns="http://javafx.com/javafx/17.0.2" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.restaurant.controller.InterfataMeseController">
     <top>
@@ -25,7 +28,7 @@
         </HBox>
     </top>
     <center>
-        <SplitPane dividerPositions="0.67" orientation="HORIZONTAL"  minWidth="0" minHeight="0">
+        <SplitPane fx:id="mainSplitPane" dividerPositions="0.67" orientation="HORIZONTAL"  minWidth="0" minHeight="0">
             <!-- Partea stângă: canvas alb -->
             <AnchorPane fx:id="canvasPane" minWidth="0" minHeight="0" style="-fx-background-color: white;">
                 <Canvas fx:id="restaurantCanvas"
@@ -34,7 +37,7 @@
                         AnchorPane.bottomAnchor="0.0"
                         AnchorPane.leftAnchor="0.0" />
             </AnchorPane>
-            <ScrollPane  fitToWidth="true" hbarPolicy="AS_NEEDED" style="-fx-background-color: transparent;" vbarPolicy="AS_NEEDED">
+            <ScrollPane  fx:id="menuScrollPane" fitToWidth="true" hbarPolicy="AS_NEEDED" style="-fx-background-color: transparent;" vbarPolicy="AS_NEEDED">
                 <!-- Partea dreaptă: meniu debug gri -->
                 <VBox fx:id="menuPanel" prefWidth="300" spacing="10" style="-fx-background-color: #dddddd;">
                     <!-- Flip-flop: Masă / Obstacol -->
@@ -179,4 +182,21 @@
             </ScrollPane>
         </SplitPane>
     </center>
+    <bottom>
+        <HBox alignment="CENTER_RIGHT"
+            spacing="10">
+
+            <padding>
+                <Insets top="10" right="10" bottom="10" left="10"/>
+            </padding>
+
+            <Button fx:id="btnVerificaComanda"
+                    text="Verifica Comanda" styleClass="secondary-button"/>
+
+            <ToggleButton fx:id="btnAscundeMeniu"
+                        text="Ascunde meniu"
+                        selected="false" styleClass="secondary-button"/>
+
+        </HBox>
+    </bottom>
 </BorderPane>

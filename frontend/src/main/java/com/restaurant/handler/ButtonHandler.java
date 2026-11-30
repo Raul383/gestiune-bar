@@ -5,6 +5,11 @@ import com.restaurant.utils.ButtonUtils;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.control.ToggleButton;
+
+import javafx.application.Platform;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.SplitPane;
+import javafx.scene.control.ToggleButton;
 import com.restaurant.handler.ObjectsResizeHandler;
 
 public class ButtonHandler {
