@@ -6,10 +6,10 @@ import com.restaurant.model.HartaRestaurant;
 import com.restaurant.model.Rectangle;
 import com.restaurant.model.Shape;
 
-import javafx.fxml.FXML;
 import javafx.scene.control.Slider;
 import javafx.scene.layout.VBox;
 
+//clasa scrisa in 28 Nov Big 26
 public class ObjectsResizeHandler {
 
     private final HartaRestaurant hartaRestaurant;
@@ -22,6 +22,8 @@ public class ObjectsResizeHandler {
     private Slider sliderLatime;
 
     private boolean actualizareSlidere = false;
+
+    private boolean resizeEnabled = true;
 
     public ObjectsResizeHandler(
             HartaRestaurant hartaRestaurant,
@@ -209,5 +211,13 @@ public class ObjectsResizeHandler {
                 actualizareSlidere = false;
             }
         }
+    }
+
+
+    public void setResizeEnabled(boolean enabled) {
+        this.resizeEnabled = enabled;
+        sliderRaza.setDisable(!enabled);
+        sliderLungime.setDisable(!enabled);
+        sliderLatime.setDisable(!enabled);
     }
 }

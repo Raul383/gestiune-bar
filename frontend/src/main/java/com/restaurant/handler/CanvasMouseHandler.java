@@ -7,11 +7,13 @@ import com.restaurant.model.Shape;
 import com.restaurant.renderer.RestaurantRenderer;
 import com.restaurant.renderer.RestaurantTransform;
 
+import com.restaurant.constants.ConstantsMese;
+
 import javafx.scene.canvas.Canvas;
 import javafx.scene.input.MouseEvent;
 
 
-public final class CanvasMouseHandler {
+public final class CanvasMouseHandler implements ConstantsMese{
 
     // Singleton
     private static final CanvasMouseHandler INSTANCE =
@@ -28,6 +30,8 @@ public final class CanvasMouseHandler {
 
     private Point punctInitialMouse;
     private boolean dragging;
+
+    private boolean moveEnabled = true;
 
     // Constructor privat
     private CanvasMouseHandler() {
@@ -66,7 +70,8 @@ public final class CanvasMouseHandler {
                 punctInitialMouse.getY()
         );
 
-        dragging = elementSelectat != null;
+        //dragging = elementSelectat != null;
+        dragging = moveEnabled && elementSelectat != null;
 
         if (dragging) {
             // Copia rămâne separată de obiectul din model.
@@ -79,17 +84,19 @@ public final class CanvasMouseHandler {
     private void handleMouseDragged(MouseEvent event) {
         if (!dragging || restaurantTransform == null) return;
 
-        Point punctCurentMouse = restaurantTransform.pixelsToMeters(
-                event.getX(),
-                event.getY()
-        );
+        if (moveEnabled){
 
-        double deltaX = punctCurentMouse.getX() - punctInitialMouse.getX();
-        double deltaY = punctCurentMouse.getY() - punctInitialMouse.getY();
+            Point punctCurentMouse = restaurantTransform.pixelsToMeters(
+                    event.getX(),
+                    event.getY()
+            );
 
-        elementGhost = elementSelectat.copy();
-        elementGhost.muta(deltaX, deltaY);
+            double deltaX = punctCurentMouse.getX() - punctInitialMouse.getX();
+            double deltaY = punctCurentMouse.getY() - punctInitialMouse.getY();
 
+            elementGhost = elementSelectat.copy();
+            elementGhost.muta(deltaX, deltaY);
+        }
         redraw();
         // Urmeaza sa implementam deplasarea temporara.
     }
@@ -98,22 +105,24 @@ public final class CanvasMouseHandler {
     private void handleMouseReleased(MouseEvent event) {
         if (!dragging || restaurantTransform == null) return;
 
-        Point punctFinalMouse = restaurantTransform.pixelsToMeters(
-                event.getX(),
-                event.getY()
-        );
+        if (moveEnabled){
+            Point punctFinalMouse = restaurantTransform.pixelsToMeters(
+                    event.getX(),
+                    event.getY()
+            );
 
-        double dx = punctFinalMouse.getX() - punctInitialMouse.getX();
-        double dy = punctFinalMouse.getY() - punctInitialMouse.getY();
+            double dx = punctFinalMouse.getX() - punctInitialMouse.getX();
+            double dy = punctFinalMouse.getY() - punctInitialMouse.getY();
 
-        boolean mutareReusita = hartaRestaurant.moveElement(
-                elementSelectat,
-                dx,
-                dy
-        );
+            boolean mutareReusita = hartaRestaurant.moveElement(
+                    elementSelectat,
+                    dx,
+                    dy
+            );
 
-        if (!mutareReusita) {
-            System.out.println("Mutare invalida!");
+            if (!mutareReusita) {
+                System.out.println("Mutare invalida!");
+            }
         }
 
         dragging = false;
@@ -132,6 +141,12 @@ public final class CanvasMouseHandler {
         this.restaurantTransform = restaurantTransform;
     }
 
+    public void setMoveEnabled(boolean enabled) {
+        this.moveEnabled = enabled;
+        System.out.println("Mutare activată: " + moveEnabled);
+    }
+
+
     public Shape getElementGhost() {
         return elementGhost;
     }
@@ -149,7 +164,7 @@ public final class CanvasMouseHandler {
             restaurantTransform,
             elementSelectat,
             elementGhost,
-            5
+            CanvasMouseHandler.RESTAURANT_MARGIN
         );
     }
 

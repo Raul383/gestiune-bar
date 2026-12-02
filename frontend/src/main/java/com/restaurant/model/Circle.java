@@ -163,6 +163,11 @@ public class Circle implements Shape {
     public double getRadius(){
         return this.raza;
     }
+
+    // Setter 28 Nov Big 26
+    public void setRadius(double raza) {
+        this.raza = raza;
+    }
 }
 
 //Author: Ash
