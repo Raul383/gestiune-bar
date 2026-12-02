@@ -51,10 +51,27 @@
 
                     <!-- Rândul 1: Select, Draw, Axe, Save -->
                     <HBox spacing="10" style="-fx-padding: 10;">
-                        <ToggleButton fx:id="btnSelect" focusTraversable="false" minWidth="35.0" prefWidth="60" text="🖱" />
-                        <ToggleButton fx:id="btnDraw" focusTraversable="false" minWidth="35.0" prefWidth="60" text="✏" />
-                        <Button fx:id="btnResize" focusTraversable="false" minWidth="35.0" prefWidth="60" text="↔" />
-                        <Button fx:id="btnSave" focusTraversable="false" minWidth="35.0" prefWidth="60" text="🗁" />
+                        <ToggleButton fx:id="btnSelect" focusTraversable="false" minWidth="35.0" prefWidth="60" text="🖱"> 
+                            <tooltip>
+                                <Tooltip text="Selectează"/>
+                            </tooltip>
+                        </ToggleButton>
+                        <ToggleButton fx:id="btnDraw" focusTraversable="false" minWidth="35.0" prefWidth="60" text="✏">
+                            <tooltip>
+                                <Tooltip text="Desenează"/>
+                            </tooltip>
+                        </ToggleButton>
+                        <Button fx:id="btnResize" focusTraversable="false" minWidth="35.0" prefWidth="60" text="↔">
+                            <tooltip>
+                                <Tooltip text="Schemă Restaurant"/>
+                            </tooltip>
+                        </Button>
+                        <Button fx:id="btnSave" focusTraversable="false" minWidth="35.0" prefWidth="60" text="🗁">
+                            <tooltip>
+                                <Tooltip text="Salvează Schema"/>
+                            </tooltip>
+                        </Button>
+
                     </HBox>
 
                     <Separator />

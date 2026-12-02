@@ -121,35 +121,6 @@ public class InterfataMeseController implements ConstantsMese {
         menuScrollPane,
         btnAscundeMeniu
 );
-        /* 
-        btnAscundeMeniu.setOnAction(event -> {
-
-            boolean ascunde = btnAscundeMeniu.isSelected();
-
-            if (ascunde) {
-
-                // Salvăm poziția actuală a separatorului.
-                menuDividerPosition =
-                        mainSplitPane.getDividerPositions()[0];
-
-                // Eliminăm temporar meniul din SplitPane.
-                mainSplitPane.getItems().remove(menuScrollPane);
-
-                btnAscundeMeniu.setText("Arată meniu");
-
-            } else {
-
-                // Adăugăm meniul înapoi.
-                mainSplitPane.getItems().add(menuScrollPane);
-
-                // Restaurăm poziția separatorului după actualizarea layout-ului.
-                javafx.application.Platform.runLater(() -> {
-                    mainSplitPane.setDividerPositions(menuDividerPosition);
-                });
-
-                btnAscundeMeniu.setText("Ascunde meniu");
-            }
-        });*/
 
         resizeHandler = new ObjectsResizeHandler(
             hartaRestaurant,

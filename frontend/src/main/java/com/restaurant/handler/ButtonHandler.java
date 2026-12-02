@@ -53,8 +53,8 @@ public class ButtonHandler {
 
         ButtonUtils.bindToggleButton(
                 button,
-                "Mutare activată",
-                "Mutare blocată",
+                "🔒",
+                "🔓",
                 () -> {
                     CanvasMouseHandler.getInstance().setMoveEnabled(false);
                     infoLabel.setText("Mutarea este activată.");
