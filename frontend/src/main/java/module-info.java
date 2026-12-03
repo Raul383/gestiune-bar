@@ -3,9 +3,12 @@ module com.restaurant {
     requires javafx.fxml;
     requires javafx.graphics;
     requires java.net.http;
+    requires com.fasterxml.jackson.databind;
+    requires com.fasterxml.jackson.datatype.jsr310;
 
     opens com.restaurant to javafx.fxml;
     opens com.restaurant.controller to javafx.fxml;
+    opens com.restaurant.model.facturi to com.fasterxml.jackson.databind, javafx.base;
     
     exports com.restaurant;
 }

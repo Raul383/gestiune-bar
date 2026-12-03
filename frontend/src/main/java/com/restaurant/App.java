@@ -1,5 +1,8 @@
 package com.restaurant;
 
+import com.restaurant.api.ApiClient;
+import com.restaurant.api.FacturiApi;
+import com.restaurant.controller.InterfataFacturiController;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -14,9 +17,12 @@ import java.io.IOException;
 public class App extends Application {
 
     private static Scene scene;
+    private static ApiClient apiClient;
+    private static FacturiApi facturiApi;
 
     @Override
     public void start(Stage stage) throws IOException {
+        initializeazaDependente();
         scene = new Scene(loadFXML("Dashboard"), 1100, 720);
         scene.getStylesheets().add(App.class.getResource("/com/restaurant/style/application.css").toExternalForm());
         stage.setScene(scene);
@@ -26,6 +32,12 @@ public class App extends Application {
         stage.show();
     }
 
+    private void initializeazaDependente() {
+        // Un singur client HTTP, reutilizabil de API-urile secțiunilor.
+        apiClient = new ApiClient();
+        facturiApi = new FacturiApi(apiClient);
+    }
+
     public static void setRoot(String fxml) throws IOException {
         scene.setRoot(loadFXML(fxml));
     }
@@ -33,7 +45,16 @@ public class App extends Application {
     private static Parent loadFXML(String fxml) throws IOException {
         FXMLLoader fxmlLoader = new FXMLLoader(
                 App.class.getResource("/com/restaurant/interfaces/" + fxml + ".fxml"));
-        return fxmlLoader.load();
+        Parent root = fxmlLoader.load();
+        initializeazaController(fxmlLoader.getController());
+        return root;
+    }
+
+    private static void initializeazaController(Object controller) {
+        if (controller instanceof InterfataFacturiController) {
+            InterfataFacturiController facturiController = (InterfataFacturiController) controller;
+            facturiController.initializeaza(facturiApi);
+        }
     }
 
     public static void main(String[] args) {
