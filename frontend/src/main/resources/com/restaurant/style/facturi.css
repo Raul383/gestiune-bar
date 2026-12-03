@@ -1,0 +1,14 @@
+.page-content {
+    -fx-padding: 32;
+}
+
+.page-title {
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1d2939;
+}
+
+.page-description {
+    -fx-font-size: 15px;
+    -fx-text-fill: #5f6b7a;
+}

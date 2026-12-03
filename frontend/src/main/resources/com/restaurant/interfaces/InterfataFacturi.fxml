@@ -6,9 +6,9 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane id="interfata1View" styleClass="app-root"
+<BorderPane id="InterfataFacturi" styleClass="app-root" stylesheets="@../style/facturi.css"
             xmlns="http://javafx.com/javafx/17.0.2" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.restaurant.controller.Interfata1Controller">
+            fx:controller="com.restaurant.controller.InterfataFacturiController">
     <top>
         <HBox alignment="CENTER_LEFT" styleClass="page-header">
             <Button fx:id="btnDashboard" text="Înapoi la dashboard"

@@ -18,7 +18,7 @@ public class App extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         scene = new Scene(loadFXML("Dashboard"), 1100, 720);
-        scene.getStylesheets().add(App.class.getResource("application.css").toExternalForm());
+        scene.getStylesheets().add(App.class.getResource("/com/restaurant/style/application.css").toExternalForm());
         stage.setScene(scene);
         stage.setTitle("Gestiune restaurant");
         stage.setMinWidth(900);
@@ -31,7 +31,8 @@ public class App extends Application {
     }
 
     private static Parent loadFXML(String fxml) throws IOException {
-        FXMLLoader fxmlLoader = new FXMLLoader(App.class.getResource(fxml + ".fxml"));
+        FXMLLoader fxmlLoader = new FXMLLoader(
+                App.class.getResource("/com/restaurant/interfaces/" + fxml + ".fxml"));
         return fxmlLoader.load();
     }
 
