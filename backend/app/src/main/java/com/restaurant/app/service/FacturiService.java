@@ -1,7 +1,6 @@
 package com.restaurant.app.service;
 
 import com.restaurant.app.entity.Factura;
-import com.restaurant.app.entity.Factura.MetodaPlata;
 import com.restaurant.app.repository.FacturiRepository;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
@@ -11,6 +10,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Service
 @Transactional(readOnly = true)
@@ -22,7 +24,8 @@ public class FacturiService {
         this.facturiRepository = facturiRepository;
     }
 
-    public List<Factura> cautaFacturi(String seria, String numar, Long comandaId, String metodaPlata) {
+    public List<Factura> cautaFacturi(String seria, String numar, String client,
+                                    LocalDate dataDeLa, LocalDate dataPanaLa) {
         Specification<Factura> spec = (root, query, cb) -> {
             List<Predicate> conditii = new ArrayList<>();
 
@@ -40,15 +43,21 @@ public class FacturiService {
                 ));
             }
 
-            if (comandaId != null) {
-                conditii.add(cb.equal(root.get("comanda").get("id"), comandaId));
+            if (client != null && !client.isBlank()) {
+                String numeClient = "%" + client.trim().toLowerCase(Locale.ROOT) + "%";
+                conditii.add(cb.like(cb.lower(root.get("cumparatorDenumire")), numeClient));
             }
 
-            if (metodaPlata != null && !metodaPlata.isBlank()) {
-                MetodaPlata enumMetoda = parseazaMetodaPlata(metodaPlata.trim());
-                if (enumMetoda != null) {
-                    conditii.add(cb.equal(root.get("metodaPlata"), enumMetoda));
-                }
+            if (dataDeLa != null) {
+                LocalDateTime inceput = dataDeLa.atStartOfDay();
+                conditii.add(cb.greaterThanOrEqualTo(root.get("dataEmiterii"), inceput));
+            }
+
+            if (dataPanaLa != null) {
+                // Include toată ziua selectată, indiferent de ora facturii.
+                LocalDate ziuaUrmatoare = dataPanaLa.plusDays(1);
+                LocalDateTime sfarsit = ziuaUrmatoare.atStartOfDay();
+                conditii.add(cb.lessThan(root.get("dataEmiterii"), sfarsit));
             }
 
             if (query != null) {
@@ -62,22 +71,7 @@ public class FacturiService {
     }
 
     public Factura gasesteDupaId(Long id) {
-        return facturiRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Nu a fost găsită factura cu id-ul: " + id));
-    }
-
-    private MetodaPlata parseazaMetodaPlata(String valoare) {
-        String normalizat = valoare.toUpperCase(Locale.ROOT);
-        if ("ZZZ".equals(normalizat)) {
-            return MetodaPlata.ZZZ;
-        }
-        return switch (normalizat) {
-            case "10", "COD_10" -> MetodaPlata.COD_10;
-            case "30", "COD_30" -> MetodaPlata.COD_30;
-            case "42", "COD_42" -> MetodaPlata.COD_42;
-            case "48", "COD_48" -> MetodaPlata.COD_48;
-            case "68", "COD_68" -> MetodaPlata.COD_68;
-            default -> throw new IllegalArgumentException("Metodă de plată invalidă: " + valoare);
-        };
+        Optional<Factura> factura = facturiRepository.findById(id);
+        return factura.orElse(null);
     }
 }
