@@ -30,15 +30,19 @@ public class Meniu {
     @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal pret;
 
+    @Builder.Default
     @Column(name = "cota_tva", nullable = false, precision = 5, scale = 2)
     private BigDecimal cotaTva = new BigDecimal("21.00");
 
+    @Builder.Default
     @Column(name = "unitate_masura", nullable = false, length = 20)
     private String unitateMasura = "buc";
 
+    @Builder.Default
     @Column(nullable = false)
     private Boolean disponibil = true;
 
+    @Builder.Default
     @Column(nullable = false)
     private Boolean deleted = false;
 
