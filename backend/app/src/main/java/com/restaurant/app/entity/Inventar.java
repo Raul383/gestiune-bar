@@ -1,47 +1,74 @@
-package com.restaurant.app.entity;
+package com.restaurant.model.inventar;
 
-import jakarta.persistence.*;
-import lombok.*;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "Inventar")
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-@Builder
-public class Inventar {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+public class InventarItem {
     private Long id;
-
-    @Column(nullable = false, length = 255)
     private String denumire;
-
-    @Column(name = "unitate_masura", nullable = false, length = 20)
     private String unitateMasura;
-
-    @Column(nullable = false, precision = 12, scale = 3)
-    private BigDecimal cantitate = BigDecimal.ZERO;
-
-    @Column(name = "stoc_minim", nullable = false, precision = 12, scale = 3)
-    private BigDecimal stocMinim = BigDecimal.ZERO;
-
-    @Column(name = "pret_achizitie", precision = 15, scale = 2)
+    private BigDecimal cantitate;
+    private BigDecimal stocMinim;
     private BigDecimal pretAchizitie;
-
-    @Column(nullable = false)
-    private Boolean deleted = false;
-
-    @Column(name = "deleted_at")
+    private Boolean deleted;
     private LocalDateTime deletedAt;
-
-    @Column(name = "created_at", nullable = false, updatable = false, insertable = false)
     private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false, insertable = false)
     private LocalDateTime updatedAt;
+
+    public InventarItem() {
+    }
+
+    public InventarItem(String denumire, String unitateMasura, BigDecimal cantitate,
+                        BigDecimal stocMinim, BigDecimal pretAchizitie) {
+        this.denumire = denumire;
+        this.unitateMasura = unitateMasura;
+        this.cantitate = cantitate;
+        this.stocMinim = stocMinim;
+        this.pretAchizitie = pretAchizitie;
+    }
+
+    public BigDecimal getValoareTotala() {
+        if (cantitate == null || pretAchizitie == null) {
+            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        }
+        return cantitate.multiply(pretAchizitie).setScale(2, RoundingMode.HALF_UP);
+    }
+
+    public boolean esteStocCritic() {
+        if (cantitate == null || stocMinim == null) {
+            return false;
+        }
+        return cantitate.compareTo(stocMinim) <= 0;
+    }
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+
+    public String getDenumire() { return denumire; }
+    public void setDenumire(String denumire) { this.denumire = denumire; }
+
+    public String getUnitateMasura() { return unitateMasura; }
+    public void setUnitateMasura(String unitateMasura) { this.unitateMasura = unitateMasura; }
+
+    public BigDecimal getCantitate() { return cantitate; }
+    public void setCantitate(BigDecimal cantitate) { this.cantitate = cantitate; }
+
+    public BigDecimal getStocMinim() { return stocMinim; }
+    public void setStocMinim(BigDecimal stocMinim) { this.stocMinim = stocMinim; }
+
+    public BigDecimal getPretAchizitie() { return pretAchizitie; }
+    public void setPretAchizitie(BigDecimal pretAchizitie) { this.pretAchizitie = pretAchizitie; }
+
+    public Boolean getDeleted() { return deleted; }
+    public void setDeleted(Boolean deleted) { this.deleted = deleted; }
+
+    public LocalDateTime getDeletedAt() { return deletedAt; }
+    public void setDeletedAt(LocalDateTime deletedAt) { this.deletedAt = deletedAt; }
+
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 }

@@ -2,7 +2,9 @@ package com.restaurant;
 
 import com.restaurant.api.ApiClient;
 import com.restaurant.api.FacturiApi;
+import com.restaurant.api.InventarApi;
 import com.restaurant.controller.InterfataFacturiController;
+import com.restaurant.controller.InterfataInventarController;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -19,6 +21,7 @@ public class App extends Application {
     private static Scene scene;
     private static ApiClient apiClient;
     private static FacturiApi facturiApi;
+    private static InventarApi inventarApi;
 
     @Override
     public void start(Stage stage) throws IOException {
@@ -36,6 +39,7 @@ public class App extends Application {
         // Un singur client HTTP, reutilizabil de API-urile secțiunilor.
         apiClient = new ApiClient();
         facturiApi = new FacturiApi(apiClient);
+        inventarApi = new InventarApi(apiClient);
     }
 
     public static void setRoot(String fxml) throws IOException {
@@ -51,9 +55,11 @@ public class App extends Application {
     }
 
     private static void initializeazaController(Object controller) {
-        if (controller instanceof InterfataFacturiController) {
-            InterfataFacturiController facturiController = (InterfataFacturiController) controller;
+        if (controller instanceof InterfataFacturiController facturiController) {
             facturiController.initializeaza(facturiApi);
+        }
+        if (controller instanceof InterfataInventarController inventarController) {
+            inventarController.initializeaza(inventarApi);
         }
     }
 
