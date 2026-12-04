@@ -208,11 +208,11 @@
             </padding>
 
             <Button fx:id="btnVerificaComanda"
-                    text="Verifica Comanda" styleClass="secondary-button"/>
+                    text="Verifica Comanda" styleClass="secondary-button" onAction="#verificaComanda"/>
 
             <ToggleButton fx:id="btnAscundeMeniu"
                         text="Ascunde meniu"
-                        selected="false" styleClass="secondary-button"/>
+                        selected="false" styleClass="secondary-button" />
 
         </HBox>
     </bottom>
