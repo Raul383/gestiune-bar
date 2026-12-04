@@ -29,4 +29,9 @@ public class DashboardController {
     private void goToFacturi() throws IOException {
         App.setRoot("InterfataFacturi");
     }
+
+    @FXML
+    private void goToInventar() throws IOException {
+    App.setRoot("InterfataInventar");
+    }
 }

@@ -43,7 +43,7 @@
                     </graphic>
                 </Button>
                 <Button fx:id="btnInventar" text="Inventar" maxWidth="Infinity"
-                        styleClass="dashboard-nav-button">
+                        styleClass="dashboard-nav-button" onAction="#goToInventar">
                     <graphic>
                         <SVGPath styleClass="dashboard-nav-icon"
                                  content="M 12 2 L 22 7 L 22 17 L 12 22 L 2 17 L 2 7 Z M 2 7 L 12 12 L 22 7 M 12 12 L 12 22 M 7 4.5 L 17 9.5" />
