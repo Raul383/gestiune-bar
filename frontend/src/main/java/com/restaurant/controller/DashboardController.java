@@ -24,4 +24,9 @@ public class DashboardController {
     private void goToMese() throws IOException {
         App.setRoot("interfataMese");
     }
+
+    @FXML
+    private void goToFacturi() throws IOException {
+        App.setRoot("InterfataFacturi");
+    }
 }

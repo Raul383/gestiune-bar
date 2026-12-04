@@ -19,7 +19,7 @@
 
 <?import javafx.geometry.Insets?>
 
-<BorderPane id="interfataMeseView" styleClass="app-root" xmlns="http://javafx.com/javafx/17.0.2" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.restaurant.controller.InterfataMeseController">
+<BorderPane id="interfataMeseView" styleClass="app-root" stylesheets="@../style/mese.css" xmlns="http://javafx.com/javafx/17.0.2" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.restaurant.controller.InterfataMeseController">
     <top>
         <HBox alignment="CENTER_LEFT" spacing="20" styleClass="page-header">
             <Button fx:id="btnDashboard" text="Înapoi la dashboard"
@@ -208,11 +208,11 @@
             </padding>
 
             <Button fx:id="btnVerificaComanda"
-                    text="Verifica Comanda" styleClass="secondary-button"/>
+                    text="Verifica Comanda" styleClass="secondary-button" onAction="#verificaComanda"/>
 
             <ToggleButton fx:id="btnAscundeMeniu"
                         text="Ascunde meniu"
-                        selected="false" styleClass="secondary-button"/>
+                        selected="false" styleClass="secondary-button" />
 
         </HBox>
     </bottom>

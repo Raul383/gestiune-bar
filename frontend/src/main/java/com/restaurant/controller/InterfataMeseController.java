@@ -3,6 +3,8 @@ package com.restaurant.controller;
 import com.restaurant.constants.ConstantsMese;
 
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+
 import java.io.IOException;
 import java.util.Map;
 
@@ -17,6 +19,9 @@ import com.restaurant.utils.CanvasUtils;
 import com.restaurant.utils.SliderUtils;
 import com.restaurant.utils.ToggleUtils;
 
+import com.restaurant.api.ApiComandaTest;
+import com.restaurant.controller.ComenziController;
+
 import com.restaurant.model.Point;
 import com.restaurant.model.Shape;
 import com.restaurant.model.Circle;
@@ -28,6 +33,8 @@ import com.restaurant.handler.ObjectsResizeHandler;
 
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.control.Button;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
@@ -38,6 +45,7 @@ import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.VBox;
+import javafx.stage.Stage;
 
 
 public class InterfataMeseController implements ConstantsMese {
@@ -315,6 +323,36 @@ public class InterfataMeseController implements ConstantsMese {
         }
 
         redrawRestaurant();
+    }
+
+    // scris 4 DEC Big 26
+    //aceasta e metoda ce va deschide meniul comenzi 
+    @FXML
+    private void verificaComanda() {
+        try {
+            // Obținem produsele de la API-ul de test
+            var produse = ApiComandaTest.getProduse();
+
+            // Încărcăm interfața comenzilor
+            FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("/com/restaurant/interfaces/comenzi.fxml")
+            );
+
+            Parent root = loader.load();
+
+            // Obținem controller-ul interfeței comenzilor
+            ComenziController controller = loader.getController();
+
+            // Transmitem produsele către noua interfață
+            controller.incarcaProduse(produse);
+
+            // Schimbăm interfața afișată în fereastra curentă
+            Stage stage = (Stage) btnVerificaComanda.getScene().getWindow();
+            stage.setScene(new Scene(root));
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
 }

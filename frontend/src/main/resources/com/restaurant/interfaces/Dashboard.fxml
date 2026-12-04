@@ -6,7 +6,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 
-<BorderPane id="dashboardView" styleClass="app-root, dashboard-root"
+<BorderPane id="dashboardView" styleClass="app-root, dashboard-root" stylesheets="@../style/dashboard.css"
             xmlns="http://javafx.com/javafx/17.0.2" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.restaurant.controller.DashboardController">
     <left>
@@ -64,7 +64,7 @@
                     </graphic>
                 </Button>
                 <Button fx:id="btnFacturi" text="Facturi" maxWidth="Infinity"
-                        styleClass="dashboard-nav-button">
+                        styleClass="dashboard-nav-button" onAction="#goToFacturi">
                     <graphic>
                         <SVGPath styleClass="dashboard-nav-icon"
                                  content="M 5 3 L 19 3 L 19 22 L 16 20 L 12 22 L 8 20 L 5 22 Z M 8 8 L 16 8 M 8 12 L 16 12 M 8 16 L 13 16" />
