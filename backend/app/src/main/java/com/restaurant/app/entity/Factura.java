@@ -1,5 +1,6 @@
 package com.restaurant.app.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
@@ -19,22 +20,18 @@ import java.util.List;
 @Builder
 public class Factura {
 
-    public enum MetodaPlata {
-        @Column(name = "10") COD_10,
-        @Column(name = "30") COD_30,
-        @Column(name = "42") COD_42,
-        @Column(name = "48") COD_48,
-        @Column(name = "68") COD_68,
-        ZZZ
-    }
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "comanda_id")
+    @JsonIgnore
     private Comanda comanda;
+
+    // ID-ul este trimis în JSON fără încărcarea întregii comenzi.
+    @Column(name = "comanda_id", insertable = false, updatable = false)
+    private Long comandaId;
 
     @Column(nullable = false, length = 4, columnDefinition = "CHAR(4)")
     private String seria = "REST";
@@ -54,9 +51,8 @@ public class Factura {
     @Column(name = "cumparator_cnp", length = 13)
     private String cumparatorCnp = "0000000000000";
 
-    @Enumerated(EnumType.STRING)
     @Column(name = "metoda_plata", nullable = false, columnDefinition = "ENUM('10','30','42','48','68','ZZZ')")
-    private MetodaPlata metodaPlata = MetodaPlata.ZZZ;
+    private String metodaPlata = "ZZZ";
 
     @Column(name = "vanzator_denumire", nullable = false, length = 255)
     private String vanzatorDenumire;
@@ -81,5 +77,6 @@ public class Factura {
 
     @OneToMany(mappedBy = "factura", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
+    @JsonIgnore
     private List<LinieFactura> linii = new ArrayList<>();
 }
