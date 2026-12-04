@@ -4,65 +4,99 @@
 }
 
 .dashboard-sidebar {
-    -fx-background-color: #30241f;
-    -fx-padding: 30 18 24 18;
-    -fx-border-color: transparent #49352b transparent transparent;
+    -fx-background-color: linear-gradient(to bottom, #c6a487, #b78f70);
+    -fx-padding: 20 16 16 16;
+    -fx-border-color: transparent #b18b6e transparent transparent;
     -fx-border-width: 0 1 0 0;
 }
 
 .dashboard-brand {
-    -fx-text-fill: #f8ede2;
-    -fx-font-size: 25px;
+    -fx-min-height: 50;
+    -fx-padding: 0 4;
+}
+
+.dashboard-brand-mark {
+    -fx-min-width: 46;
+    -fx-pref-width: 46;
+    -fx-max-width: 46;
+    -fx-min-height: 46;
+    -fx-pref-height: 46;
+    -fx-max-height: 46;
+    -fx-background-color: #523a2a;
+    -fx-background-radius: 12;
+}
+
+.dashboard-brand-icon {
+    -fx-fill: transparent;
+    -fx-stroke: #fff3e4;
+    -fx-stroke-width: 1.7;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.dashboard-brand-name {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 22px;
     -fx-font-weight: bold;
-    -fx-padding: 0 12;
+    -fx-text-fill: #38281d;
+}
+
+.dashboard-brand-caption {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 12px;
+    -fx-text-fill: #654b3a;
 }
 
 .dashboard-nav-button {
     -fx-alignment: center-left;
     -fx-min-height: 44px;
-    -fx-pref-height: 44px;
-    -fx-padding: 10 14;
-    -fx-graphic-text-gap: 14px;
-    -fx-background-color: transparent;
+    -fx-pref-height: 60px;
+    -fx-padding: 9 20;
+    -fx-graphic-text-gap: 20px;
+    -fx-background-color: rgba(255, 248, 239, 0.16);
     -fx-background-insets: 0;
-    -fx-background-radius: 8px;
-    -fx-border-color: transparent;
+    -fx-background-radius: 10px;
+    -fx-border-color: rgba(255, 249, 241, 0.20);
     -fx-border-width: 1px;
-    -fx-border-radius: 8px;
-    -fx-text-fill: #d9c7bb;
-    -fx-font-size: 14px;
+    -fx-border-radius: 10px;
+    -fx-text-fill: #493325;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 17px;
     -fx-cursor: hand;
 }
 
 .dashboard-nav-icon {
     -fx-fill: transparent;
-    -fx-stroke: #c4aa99;
-    -fx-stroke-width: 1.6px;
+    -fx-stroke: #65432d;
+    -fx-stroke-width: 1.8px;
     -fx-stroke-line-cap: round;
     -fx-stroke-line-join: round;
 }
 
 .dashboard-nav-button:hover {
-    -fx-background-color: #473127;
-    -fx-text-fill: #fff2e7;
+    -fx-background-color: #ead1b9;
+    -fx-border-color: #efdbc8;
+    -fx-text-fill: #38281d;
 }
 
 .dashboard-nav-button:pressed {
-    -fx-background-color: #654432;
+    -fx-background-color: #d3b092;
 }
 
 .dashboard-nav-active {
-    -fx-background-color: #925e43;
-    -fx-text-fill: #fff5ec;
+    -fx-background-color: #fff5e9;
+    -fx-border-color: #fff5e9;
+    -fx-text-fill: #4b3020;
     -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(74, 49, 33, 0.10), 6, 0, 0, 2);
 }
 
 .dashboard-nav-active .dashboard-nav-icon {
-    -fx-stroke: #ffe9d6;
+    -fx-stroke: #6c482e;
 }
 
 .dashboard-nav-button:focused {
-    -fx-border-color: #d19a72;
+    -fx-border-color: #8a6144;
 }
 
 .dashboard-content {
