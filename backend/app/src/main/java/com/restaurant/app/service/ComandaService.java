@@ -1,0 +1,93 @@
+
+package com.restaurant.app.service;
+
+import com.restaurant.app.dto.ComandaLinieResponse;
+import com.restaurant.app.dto.ComandaResponse;
+import com.restaurant.app.entity.Comanda;
+import com.restaurant.app.entity.ComandaLinie;
+import com.restaurant.app.entity.Meniu;
+import com.restaurant.app.repository.ComandaRepository;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+public class ComandaService {
+
+    private final ComandaRepository comandaRepository;
+
+    public ComandaService(ComandaRepository comandaRepository) {
+        this.comandaRepository = comandaRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public ComandaResponse getComandaById(Long id) {
+
+        Comanda comanda = comandaRepository.findDetaliiById(id)
+                .orElseThrow(() -> new RuntimeException(
+                        "Comanda cu ID-ul " + id + " nu exista."
+                ));
+
+        List<ComandaLinieResponse> produse = new ArrayList<>();
+
+        BigDecimal totalFaraTva = BigDecimal.ZERO;
+        BigDecimal totalCuTva = BigDecimal.ZERO;
+
+        for (ComandaLinie linie : comanda.getLinii()) {
+
+            Meniu meniu = linie.getMeniu();
+
+            BigDecimal pretUnitar = meniu.getPret();
+            BigDecimal cantitate = linie.getCantitate();
+            BigDecimal cotaTva = meniu.getCotaTva();
+
+            BigDecimal valoareFaraTva = pretUnitar
+                    .multiply(cantitate)
+                    .setScale(2, RoundingMode.HALF_UP);
+
+            BigDecimal valoareCuTva = valoareFaraTva
+                    .multiply(
+                            BigDecimal.ONE.add(
+                                    cotaTva.divide(
+                                            new BigDecimal("100"),
+                                            4,
+                                            RoundingMode.HALF_UP
+                                    )
+                            )
+                    )
+                    .setScale(2, RoundingMode.HALF_UP);
+
+            produse.add(new ComandaLinieResponse(
+                    linie.getId(),
+                    meniu.getId(),
+                    meniu.getDenumire(),
+                    meniu.getCategorie(),
+                    cantitate,
+                    meniu.getUnitateMasura(),
+                    pretUnitar,
+                    cotaTva,
+                    valoareFaraTva,
+                    valoareCuTva,
+                    linie.getObservatii()
+            ));
+
+            totalFaraTva = totalFaraTva.add(valoareFaraTva);
+            totalCuTva = totalCuTva.add(valoareCuTva);
+        }
+
+        return new ComandaResponse(
+                comanda.getId(),
+                comanda.getNumarComanda(),
+                comanda.getDataComanda(),
+                comanda.getStatus().name(),
+                produse,
+                totalFaraTva,
+                totalCuTva
+        );
+    }
+}
