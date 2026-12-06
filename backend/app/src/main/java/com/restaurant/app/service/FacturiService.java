@@ -71,7 +71,7 @@ public class FacturiService {
     }
 
     public Factura gasesteDupaId(Long id) {
-        Optional<Factura> factura = facturiRepository.findById(id);
+        Optional<Factura> factura = facturiRepository.findCuLiniiById(id);
         return factura.orElse(null);
     }
 }

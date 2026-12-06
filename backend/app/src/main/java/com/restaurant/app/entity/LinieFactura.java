@@ -1,5 +1,6 @@
 package com.restaurant.app.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
@@ -25,6 +26,7 @@ public class LinieFactura {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "factura_id", nullable = false)
+    @JsonIgnore
     private Factura factura;
 
     @Column(name = "numar_linie", nullable = false)

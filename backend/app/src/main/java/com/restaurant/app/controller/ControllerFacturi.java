@@ -1,8 +1,11 @@
 package com.restaurant.app.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.restaurant.app.entity.Factura;
 import com.restaurant.app.service.FacturiService;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,9 +20,11 @@ import java.time.LocalDate;
 public class ControllerFacturi {
 
     private final FacturiService facturiService;
+    private final ObjectMapper mapper;
 
-    public ControllerFacturi(FacturiService facturiService) {
+    public ControllerFacturi(FacturiService facturiService, ObjectMapper mapper) {
         this.facturiService = facturiService;
+        this.mapper = mapper;
     }
 
     // Exemple de apel:
@@ -39,7 +44,15 @@ public class ControllerFacturi {
 
     // GET /api/facturi/{id}
     @GetMapping("/{id}")
-    public Factura detaliiFactura(@PathVariable Long id) {
-        return facturiService.gasesteDupaId(id);
+    public ResponseEntity<ObjectNode> detaliiFactura(@PathVariable("id") Long id) {
+        Factura factura = facturiService.gasesteDupaId(id);
+        if (factura == null) {
+            return ResponseEntity.notFound().build();
+        }
+
+        // Păstrăm datele generale și adăugăm liniile doar pentru detalii.
+        ObjectNode detalii = mapper.valueToTree(factura);
+        detalii.set("linii", mapper.valueToTree(factura.getLinii()));
+        return ResponseEntity.ok(detalii);
     }
 }

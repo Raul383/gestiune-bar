@@ -76,6 +76,7 @@ public class Factura {
     private BigDecimal totalPlata = BigDecimal.ZERO;
 
     @OneToMany(mappedBy = "factura", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("numarLinie ASC")
     @Builder.Default
     @JsonIgnore
     private List<LinieFactura> linii = new ArrayList<>();
