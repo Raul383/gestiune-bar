@@ -296,6 +296,10 @@
     -fx-font-weight: bold;
 }
 
+.bon-produs {
+    -fx-padding: 6 0;
+}
+
 .bon-hartie .bon-produse-goale {
     -fx-padding: 14 0 18 0;
     -fx-text-fill: #000000;

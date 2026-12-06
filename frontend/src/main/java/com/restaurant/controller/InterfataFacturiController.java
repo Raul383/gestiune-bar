@@ -4,8 +4,10 @@ import com.restaurant.App;
 import com.restaurant.api.FacturiApi;
 import com.restaurant.model.facturi.Factura;
 import com.restaurant.model.facturi.FiltreFacturi;
+import com.restaurant.model.facturi.LinieFactura;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.DatePicker;
@@ -16,6 +18,9 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import javafx.scene.input.MouseButton;
 import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import java.io.IOException;
@@ -60,12 +65,15 @@ public class InterfataFacturiController {
     @FXML private Label totalFaraTvaLabel;
     @FXML private Label totalTvaLabel;
     @FXML private Label totalPlataLabel;
+    @FXML private VBox produseBonBox;
+    @FXML private Label produseStatusLabel;
 
     // API, date locale și formatare.
     private FacturiApi facturiApi;
     private List<Factura> listaFacturi = new ArrayList<>();
     private final FiltreFacturi filtreFacturi = new FiltreFacturi();
     private final DateTimeFormatter formatData = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
+    private long cerereDetalii;
 
     // Inițializare.
     @FXML
@@ -120,6 +128,31 @@ public class InterfataFacturiController {
         btnClearFilter.setDisable(seIncarca);
     }
 
+    // Încărcarea detaliilor unui bon.
+    private void incarcaDetaliiBon(Long id) {
+        long cerereCurenta = ++cerereDetalii;
+        CompletableFuture<Factura> cerere = facturiApi.getDetaliiFactura(id);
+        cerere.whenComplete((factura, eroare) -> {
+            Platform.runLater(() -> {
+                primesteDetaliiBon(cerereCurenta, factura, eroare);
+            });
+        });
+    }
+
+    private void primesteDetaliiBon(long cerereCurenta, Factura factura, Throwable eroare) {
+        // Ignorăm răspunsul dacă utilizatorul a revenit sau a deschis alt bon.
+        if (cerereCurenta != cerereDetalii) {
+            return;
+        }
+        if (eroare != null) {
+            produseStatusLabel.setText("Detaliile bonului nu au putut fi încărcate.");
+            return;
+        }
+
+        completeazaBon(factura);
+        afiseazaProduse(factura.getLinii());
+    }
+
     // Aplicarea și ștergerea filtrelor.
     @FXML
     private void aplicaFiltre() {
@@ -160,14 +193,19 @@ public class InterfataFacturiController {
 
     private void deschideBon(Factura factura) {
         completeazaBon(factura);
+        produseBonBox.getChildren().clear();
+        produseStatusLabel.setText("Se încarcă produsele…");
+        seteazaVizibilitate(produseStatusLabel, true);
         seteazaVizibilitate(listaPane, false);
         seteazaVizibilitate(detaliiPane, true);
         btnInapoi.setText("← Înapoi la bonuri");
         bonScrollPane.setVvalue(0);
         btnInapoi.requestFocus();
+        incarcaDetaliiBon(factura.getId());
     }
 
     private void afiseazaLista() {
+        cerereDetalii++;
         seteazaVizibilitate(detaliiPane, false);
         seteazaVizibilitate(listaPane, true);
         btnInapoi.setText("← Înapoi la dashboard");
@@ -198,7 +236,55 @@ public class InterfataFacturiController {
         totalTvaLabel.setText(sumaDetaliu(factura.getTotalTva()));
         totalPlataLabel.setText(sumaDetaliu(factura.getTotalPlata()));
 
-        // de implementat: adăugarea produselor în produseBonBox din liniile bonului.
+    }
+
+    // Produsele primite în câmpul "linii" al răspunsului de detalii.
+    private void afiseazaProduse(List<LinieFactura> linii) {
+        produseBonBox.getChildren().clear();
+        if (linii == null) {
+            produseStatusLabel.setText("Serverul nu a trimis produsele bonului.");
+            return;
+        }
+
+        for (LinieFactura linie : linii) {
+            produseBonBox.getChildren().add(creeazaRandProdus(linie));
+        }
+        produseStatusLabel.setText("Bonul nu conține produse.");
+        seteazaVizibilitate(produseStatusLabel, linii.isEmpty());
+    }
+
+    private VBox creeazaRandProdus(LinieFactura linie) {
+        Label denumire = new Label(textDetaliu(linie.getDenumireProdus()));
+        denumire.setWrapText(true);
+        denumire.setMinWidth(0);
+        denumire.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(denumire, Priority.ALWAYS);
+
+        Label total = new Label(sumaDetaliu(linie.getTotalLinie()));
+        total.setMinWidth(Region.USE_PREF_SIZE);
+        total.getStyleClass().add("bon-accent");
+        HBox antet = new HBox(12, denumire, total);
+        antet.setAlignment(Pos.TOP_LEFT);
+
+        Label cantitatePret = new Label(numarDetaliu(linie.getCantitate())
+                + " × " + sumaDetaliu(linie.getPretUnitar()));
+        cantitatePret.getStyleClass().add("bon-text-secundar");
+        Label tva = new Label("TVA " + numarDetaliu(linie.getCotaTva()) + "%");
+        tva.getStyleClass().add("bon-text-secundar");
+        Region spatiu = new Region();
+        HBox.setHgrow(spatiu, Priority.ALWAYS);
+        HBox detalii = new HBox(12, cantitatePret, spatiu, tva);
+
+        VBox rand = new VBox(4, antet, detalii);
+        rand.getStyleClass().add("bon-produs");
+        String mentiune = linie.getMentiuneSpeciala();
+        if (mentiune != null && !mentiune.isBlank()) {
+            Label nota = new Label(mentiune);
+            nota.setWrapText(true);
+            nota.getStyleClass().add("bon-text-secundar");
+            rand.getChildren().add(nota);
+        }
+        return rand;
     }
 
     // Formatarea valorilor pentru afișare.
@@ -224,6 +310,14 @@ public class InterfataFacturiController {
         formatSuma.setMinimumFractionDigits(2);
         formatSuma.setMaximumFractionDigits(2);
         return formatSuma.format(valoare);
+    }
+
+    private String numarDetaliu(BigDecimal valoare) {
+        if (valoare == null) {
+            return "—";
+        }
+        BigDecimal numar = valoare.stripTrailingZeros();
+        return numar.toPlainString().replace('.', ',');
     }
 }
 

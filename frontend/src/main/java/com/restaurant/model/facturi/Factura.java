@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.List;
 
 // modelul de facturi
 public class Factura {
@@ -24,6 +25,7 @@ public class Factura {
     private BigDecimal totalFaraTva;
     private BigDecimal totalTva;
     private BigDecimal totalPlata;
+    private List<LinieFactura> linii;
 
     public Factura() {
     }
@@ -205,5 +207,13 @@ public class Factura {
 
     public void setTotalPlata(BigDecimal totalPlata) {
         this.totalPlata = totalPlata;
+    }
+
+    public List<LinieFactura> getLinii() {
+        return linii;
+    }
+
+    public void setLinii(List<LinieFactura> linii) {
+        this.linii = linii;
     }
 }

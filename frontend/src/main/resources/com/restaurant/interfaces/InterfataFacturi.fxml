@@ -166,10 +166,9 @@
                                         <Region HBox.hgrow="ALWAYS"/>
                                         <Label text="TOTAL" styleClass="bon-accent"/>
                                     </HBox>
-                                    <!-- de implementat: câte un rând pentru fiecare produs, cu denumire,
-                                         cantitate, preț unitar, total și cota TVA din Linii_Factura. -->
                                     <VBox fx:id="produseBonBox" spacing="10"/>
-                                    <Label text="Produsele nu sunt încărcate." wrapText="true" styleClass="bon-produse-goale"/>
+                                    <Label fx:id="produseStatusLabel" text="Se încarcă produsele…"
+                                           wrapText="true" styleClass="bon-produse-goale"/>
                                     <Region styleClass="bon-separator"/>
                                     <VBox spacing="8" styleClass="bon-sume">
                                         <HBox spacing="16">
