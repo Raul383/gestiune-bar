@@ -1,17 +1,27 @@
-C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\AppApplication.java
-C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\controller\ControllerFacturi.java
-C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\controller\InventarController.java
-C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Comanda.java
-C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\ComandaLinie.java
-C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Factura.java
-C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Inventar.java
-C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\LinieFactura.java
-C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Masa.java
-C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Meniu.java
-C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\RaportConsum.java
-C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Reteta.java
-C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Risipa.java
-C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\repository\FacturiRepository.java
-C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\repository\InventarRepository.java
-C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\service\FacturiService.java
-C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\service\InventarService.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\AppApplication.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\controller\ComandaController.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\controller\ControllerFacturi.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\controller\InventarController.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\controller\MasaController.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\dto\ComandaLinieResponse.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\dto\ComandaResponse.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Comanda.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\ComandaLinie.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Factura.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Inventar.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\LinieFactura.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Masa.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Meniu.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\RaportConsum.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Reteta.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Risipa.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\repository\ComandaRepository.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\repository\FacturiRepository.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\repository\InventarRepository.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\repository\MasaRepository.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\repository\MeniuRepository.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\service\ComandaService.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\service\FacturiService.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\service\InventarService.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\service\MasaService.java
+C:\Users\Gabi\Desktop\All\Spritz\Facultate\Anul III\Semestrul I\Ingineria Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\service\MeniuService.java
