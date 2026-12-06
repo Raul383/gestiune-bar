@@ -30,6 +30,12 @@ public class FacturiApi {
         TypeReference<List<Factura>> tipRaspuns = new TypeReference<List<Factura>>() {};
         return apiClient.GET("/api/facturi", parametri, tipRaspuns);
     }
+
+    public CompletableFuture<Factura> getDetaliiFactura(Long id) {
+        TypeReference<Factura> tipRaspuns = new TypeReference<Factura>() {};
+        return apiClient.GET("/api/facturi/" + id, tipRaspuns);
+    }
+
     private void adaugaParametru(
             Map<String, String> parametri, String nume, Object valoare) {
         if (valoare != null) {

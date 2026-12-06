@@ -29,9 +29,9 @@ public class App extends Application {
         scene = new Scene(loadFXML("Dashboard"), 1100, 720);
         scene.getStylesheets().add(App.class.getResource("/com/restaurant/style/application.css").toExternalForm());
         stage.setScene(scene);
-        stage.setTitle("Gestiune restaurant");
-        stage.setMinWidth(900);
-        stage.setMinHeight(600);
+        stage.setTitle("Gestiune Bar");
+        stage.setMinWidth(1200);
+        stage.setMinHeight(700);
         stage.show();
     }
 
