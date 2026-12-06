@@ -1,0 +1,17 @@
+C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\AppApplication.java
+C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\controller\ControllerFacturi.java
+C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\controller\InventarController.java
+C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Comanda.java
+C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\ComandaLinie.java
+C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Factura.java
+C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Inventar.java
+C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\LinieFactura.java
+C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Masa.java
+C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Meniu.java
+C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\RaportConsum.java
+C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Reteta.java
+C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\entity\Risipa.java
+C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\repository\FacturiRepository.java
+C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\repository\InventarRepository.java
+C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\service\FacturiService.java
+C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\src\main\java\com\restaurant\app\service\InventarService.java

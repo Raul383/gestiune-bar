@@ -2,4 +2,3 @@
 /frontend/target/
 # Maior - Am pus asta aici ca sa ma pot conecta la baza de date, nu intrebati ca nu stiu, gemini stie.
 backend/app/src/main/resources/application-local.properties
-backend/app/target/classes/application-local.properties

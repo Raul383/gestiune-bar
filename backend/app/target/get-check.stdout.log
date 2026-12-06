@@ -1,0 +1,43 @@
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.5.0)
+
+2026-12-03T21:01:20.553+02:00  INFO 15476 --- [           main] com.restaurant.app.AppApplication        : Starting AppApplication using Java 21.0.13.0.2 with PID 15476 (C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar\backend\app\target\classes started by Neft in C:\Users\Neft\Desktop\Proiect_Ingineria_Programelor\gestiune-bar)
+2026-12-03T21:01:20.556+02:00  INFO 15476 --- [           main] com.restaurant.app.AppApplication        : No active profile set, falling back to 1 default profile: "default"
+2026-12-03T21:01:21.068+02:00  INFO 15476 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-03T21:01:21.119+02:00  INFO 15476 --- [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 42 ms. Found 1 JPA repository interface.
+2026-12-03T21:01:21.507+02:00  INFO 15476 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 18080 (http)
+2026-12-03T21:01:21.519+02:00  INFO 15476 --- [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-03T21:01:21.519+02:00  INFO 15476 --- [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.41]
+2026-12-03T21:01:21.568+02:00  INFO 15476 --- [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-03T21:01:21.569+02:00  INFO 15476 --- [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 981 ms
+2026-12-03T21:01:21.744+02:00  INFO 15476 --- [           main] o.hibernate.jpa.internal.util.LogHelper  : HHH000204: Processing PersistenceUnitInfo [name: default]
+2026-12-03T21:01:21.785+02:00  INFO 15476 --- [           main] org.hibernate.Version                    : HHH000412: Hibernate ORM core version 6.6.15.Final
+2026-12-03T21:01:21.808+02:00  INFO 15476 --- [           main] o.h.c.internal.RegionFactoryInitiator    : HHH000026: Second-level cache disabled
+2026-12-03T21:01:22.010+02:00  INFO 15476 --- [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-03T21:01:22.036+02:00  INFO 15476 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-03T21:01:22.166+02:00  INFO 15476 --- [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@40016ce1
+2026-12-03T21:01:22.168+02:00  INFO 15476 --- [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-03T21:01:22.206+02:00  WARN 15476 --- [           main] org.hibernate.dialect.Dialect            : HHH000511: The 5.5.5 version for [org.hibernate.dialect.MySQLDialect] is no longer supported, hence certain features may not work properly. The minimum supported version is 8.0.0. Check the community dialects project for available legacy versions.
+2026-12-03T21:01:22.222+02:00  INFO 15476 --- [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [Connecting through datasource 'HikariDataSource (HikariPool-1)']
+	Database driver: undefined/unknown
+	Database version: 5.5.5
+	Autocommit mode: undefined/unknown
+	Isolation level: undefined/unknown
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-03T21:01:22.936+02:00  INFO 15476 --- [           main] o.h.e.t.j.p.i.JtaPlatformInitiator       : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-03T21:01:22.938+02:00  INFO 15476 --- [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-03T21:01:23.282+02:00  WARN 15476 --- [           main] JpaBaseConfiguration$JpaWebConfiguration : spring.jpa.open-in-view is enabled by default. Therefore, database queries may be performed during view rendering. Explicitly configure spring.jpa.open-in-view to disable this warning
+2026-12-03T21:01:23.616+02:00  INFO 15476 --- [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 18080 (http) with context path '/'
+2026-12-03T21:01:23.622+02:00  INFO 15476 --- [           main] com.restaurant.app.AppApplication        : Started AppApplication in 3.405 seconds (process running for 3.653)
+2026-12-03T21:01:24.254+02:00  INFO 15476 --- [io-18080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-03T21:01:24.255+02:00  INFO 15476 --- [io-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-03T21:01:24.256+02:00  INFO 15476 --- [io-18080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
