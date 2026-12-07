@@ -10,6 +10,6 @@ module com.restaurant {
     opens com.restaurant.controller to javafx.fxml;
     opens com.restaurant.model.facturi to com.fasterxml.jackson.databind, javafx.base;
     opens com.restaurant.model.inventar to com.fasterxml.jackson.databind, javafx.base;
-    
+    opens com.restaurant.model.meniu to com.fasterxml.jackson.databind;
     exports com.restaurant;
 }
