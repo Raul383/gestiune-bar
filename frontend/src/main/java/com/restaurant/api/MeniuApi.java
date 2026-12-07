@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.restaurant.model.meniu.MeniuItem;
 
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 
 public class MeniuApi {
@@ -19,5 +20,19 @@ public class MeniuApi {
 
     public CompletableFuture<MeniuItem> adauga(MeniuItem produs) {
         return client.POST("/api/meniu", produs, new TypeReference<MeniuItem>() {});
+    }
+
+    public CompletableFuture<MeniuItem> modifica(Long id, MeniuItem produs) {
+        return client.PUT("/api/meniu/" + id, produs, new TypeReference<MeniuItem>() {});
+    }
+
+    public CompletableFuture<Void> sterge(Long id) {
+        return client.DELETE("/api/meniu/" + id);
+    }
+
+    public CompletableFuture<MeniuItem> seteazaDisponibil(Long id, boolean disponibil) {
+        return client.PATCH("/api/meniu/" + id + "/disponibil",
+                Map.of("valoare", String.valueOf(disponibil)),
+                new TypeReference<MeniuItem>() {});
     }
 }

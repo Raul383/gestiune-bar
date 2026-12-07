@@ -40,3 +40,120 @@
 .secondary-button:hover {
     -fx-background-color: #d6e2eb;
 }
+/* ===== Meniu ===== */
+.meniu-title {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #513b2e;
+}
+
+.meniu-primary-button {
+    -fx-background-color: #523a2a;
+    -fx-background-radius: 8;
+    -fx-text-fill: #fff3e4;
+    -fx-font-weight: bold;
+    -fx-padding: 10 18;
+    -fx-cursor: hand;
+}
+.meniu-primary-button:hover { -fx-background-color: #3d2a1d; }
+
+.meniu-secondary-button {
+    -fx-background-color: #fff5e9;
+    -fx-background-radius: 8;
+    -fx-border-color: #d3b092;
+    -fx-border-radius: 8;
+    -fx-text-fill: #493325;
+    -fx-padding: 10 16;
+    -fx-cursor: hand;
+}
+.meniu-secondary-button:hover { -fx-background-color: #ead1b9; }
+
+.meniu-danger-button {
+    -fx-background-color: #f3dcd6;
+    -fx-background-radius: 8;
+    -fx-text-fill: #8a2f22;
+    -fx-padding: 10 16;
+    -fx-cursor: hand;
+}
+.meniu-danger-button:hover { -fx-background-color: #ecc5bb; }
+.meniu-scroll,
+.meniu-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.meniu-grid {
+    -fx-padding: 24 32;
+}
+
+.meniu-card {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: #eadfd3;
+    -fx-border-radius: 12;
+    -fx-border-width: 2;
+    -fx-padding: 12;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(gaussian, rgba(74, 49, 33, 0.08), 6, 0, 0, 2);
+}
+.meniu-card:hover { -fx-border-color: #d3b092; }
+.meniu-card-selected,
+.meniu-card-selected:hover { -fx-border-color: #8a6144; }
+
+.meniu-image-frame {
+    -fx-background-color: #ead1b9;
+    -fx-background-radius: 10;
+}
+.meniu-card-title    { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #513b2e; }
+.meniu-card-category { -fx-font-size: 12px; -fx-text-fill: #654b3a; }
+.meniu-card-price    { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #6c482e; }
+.meniu-badge-indisponibil {
+    -fx-background-color: #f3dcd6;
+    -fx-background-radius: 20;
+    -fx-text-fill: #8a2f22;
+    -fx-font-size: 12px;
+    -fx-padding: 3 12;
+}
+.meniu-filter {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #d3b092;
+    -fx-border-radius: 8;
+    -fx-min-width: 200;
+}
+
+.meniu-badge-indisponibil {
+    -fx-background-color: #f3dcd6;
+    -fx-background-radius: 20;
+    -fx-text-fill: #8a2f22;
+    -fx-font-size: 12px;
+    -fx-padding: 3 12;
+}
+
+/* Dialogul de adăugare/editare */
+.meniu-dialog { -fx-background-color: #faf6f1; -fx-font-family: "Segoe UI"; -fx-font-size: 14px; }
+.meniu-dialog .label { -fx-text-fill: #513b2e; }
+.meniu-dialog .text-field,
+.meniu-dialog .text-area,
+.meniu-dialog .text-area .content {
+    -fx-background-color: white;
+    -fx-background-radius: 6;
+}
+.meniu-dialog .text-field,
+.meniu-dialog .text-area {
+    -fx-border-color: #d3b092;
+    -fx-border-radius: 6;
+}
+.meniu-dialog .text-field:focused,
+.meniu-dialog .text-area:focused { -fx-border-color: #8a6144; }
+.meniu-dialog .check-box:selected .mark { -fx-background-color: #523a2a; }
+.meniu-search {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #d3b092;
+    -fx-border-radius: 8;
+    -fx-padding: 8 12;
+    -fx-pref-width: 260;
+}
+.meniu-search:focused { -fx-border-color: #8a6144; }
