@@ -1,0 +1,41 @@
+.inventar-buton-pericol {
+    -fx-padding: 10 16;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-color: #fff5f4;
+    -fx-border-color: #e4b5b0;
+    -fx-text-fill: #a13429;
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+    -fx-cursor: hand;
+}
+
+.inventar-buton-pericol:hover {
+    -fx-background-color: #fde4e1;
+}
+
+.inventar-dialog {
+    -fx-background-color: #faf6f1;
+    -fx-font-family: "Segoe UI";
+}
+
+.inventar-dialog .label {
+    -fx-text-fill: #513b2e;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+.inventar-dialog .text-field,
+.inventar-dialog .combo-box {
+    -fx-pref-height: 36;
+    -fx-background-color: #ffffff;
+    -fx-border-color: #ded4ca;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-text-fill: #3d2c22;
+}
+
+.inventar-dialog .text-field:focused,
+.inventar-dialog .combo-box:focused {
+    -fx-border-color: #925e43;
+}
