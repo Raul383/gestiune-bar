@@ -1,10 +1,10 @@
 package com.restaurant.api;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.fasterxml.jackson.core.JsonProcessingException;
 
 import java.io.IOException;
 import java.net.URI;
@@ -44,30 +44,77 @@ public class ApiClient {
         this.mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
     }
 
-    //filtrarea mare de query uri se face in backend pentru ca sa nu trimita de fiecare data toate inregistratile
-    //functie care apeleaza get fara parametrii
     public <T> CompletableFuture<T> GET(String endpoint, TypeReference<T> tipRaspuns) {
         return GET(endpoint, null, tipRaspuns);
     }
 
-    //functie get cu parametri pentru query uri ce necesita filtrate
     public <T> CompletableFuture<T> GET(String endpoint, Map<String, String> parametri, TypeReference<T> tipRaspuns) {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(construiesteUri(endpoint, parametri))
+                .header("Accept", "application/json")
+                .timeout(Duration.ofSeconds(15))
+                .GET()
+                .build();
+        return trimite(request, tipRaspuns);
+    }
 
-        HttpRequest.Builder requestBuilder = HttpRequest.newBuilder();
-        requestBuilder.uri(construiesteUri(endpoint, parametri));
-        requestBuilder.header("Accept", "application/json");
-        requestBuilder.timeout(Duration.ofSeconds(15));
-        requestBuilder.GET();
-        HttpRequest request = requestBuilder.build();
+    public <T> CompletableFuture<T> POST(String endpoint, Object body, TypeReference<T> tipRaspuns) {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(construiesteUri(endpoint, null))
+                .header("Accept", "application/json")
+                .header("Content-Type", "application/json")
+                .timeout(Duration.ofSeconds(15))
+                .POST(HttpRequest.BodyPublishers.ofString(serializeaza(body), StandardCharsets.UTF_8))
+                .build();
+        return trimite(request, tipRaspuns);
+    }
+
+    public <T> CompletableFuture<T> PUT(String endpoint, Object body, TypeReference<T> tipRaspuns) {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(construiesteUri(endpoint, null))
+                .header("Accept", "application/json")
+                .header("Content-Type", "application/json")
+                .timeout(Duration.ofSeconds(15))
+                .PUT(HttpRequest.BodyPublishers.ofString(serializeaza(body), StandardCharsets.UTF_8))
+                .build();
+        return trimite(request, tipRaspuns);
+    }
+
+    public <T> CompletableFuture<T> PATCH(String endpoint, Map<String, String> parametri, TypeReference<T> tipRaspuns) {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(construiesteUri(endpoint, parametri))
+                .header("Accept", "application/json")
+                .timeout(Duration.ofSeconds(15))
+                .method("PATCH", HttpRequest.BodyPublishers.noBody())
+                .build();
+        return trimite(request, tipRaspuns);
+    }
+
+    public CompletableFuture<Void> DELETE(String endpoint) {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(construiesteUri(endpoint, null))
+                .header("Accept", "application/json")
+                .timeout(Duration.ofSeconds(15))
+                .DELETE()
+                .build();
+        return trimite(request, null);
+    }
+
+    private <T> CompletableFuture<T> trimite(HttpRequest request, TypeReference<T> tipRaspuns) {
         afiseazaRequest(request);
+        return httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString())
+                .thenApply(response -> {
+                    afiseazaResponse(response);
+                    return citesteRaspuns(response, tipRaspuns);
+                });
+    }
 
-        CompletableFuture<HttpResponse<String>> raspuns;
-        raspuns = httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString());
-
-        return raspuns.thenApply(response -> {
-            afiseazaResponse(response);
-            return citesteRaspuns(response, tipRaspuns);
-        });
+    private String serializeaza(Object body) {
+        try {
+            return mapper.writeValueAsString(body);
+        } catch (JsonProcessingException e) {
+            throw new CompletionException(e);
+        }
     }
 
     //functie post: trimite un obiect ca JSON in body si citeste raspunsul
@@ -101,9 +148,14 @@ public class ApiClient {
     private <T> T citesteRaspuns(HttpResponse<String> response, TypeReference<T> tipRaspuns) {
         int status = response.statusCode();
         if (status < 200 || status >= 300) {
-            throw new IllegalStateException("HTTP " + status);
+            String mesaj = (response.body() != null && !response.body().isBlank())
+                    ? response.body()
+                    : "HTTP " + status;
+            throw new IllegalStateException(mesaj);
         }
-
+        if (tipRaspuns == null || status == 204 || response.body() == null || response.body().isBlank()) {
+            return null;
+        }
         try {
             return mapper.readValue(response.body(), tipRaspuns);
         } catch (IOException exception) {
@@ -130,12 +182,7 @@ public class ApiClient {
         }
 
         if (query.length() > 0) {
-            if (endpoint.contains("?")) {
-                url += "&";
-            } else {
-                url += "?";
-            }
-            url += query.toString();
+            url += (endpoint.contains("?") ? "&" : "?") + query;
         }
         return URI.create(url);
     }
@@ -145,27 +192,20 @@ public class ApiClient {
     //fctii pt debug tell uri bla bla
     private void afiseazaRequest(HttpRequest request) {
         System.out.println("\n========== REQUEST ==========");
-
         System.out.println(request.method() + " " + request.uri());
-
         request.headers().map().forEach((cheie, valori) ->
                 System.out.println(cheie + ": " + valori));
-
         System.out.println("=============================");
     }
 
     private void afiseazaResponse(HttpResponse<String> response) {
         System.out.println("\n========== RESPONSE =========");
-
         System.out.println("Protocol: " + response.version());
         System.out.println("Status: " + response.statusCode());
-
         response.headers().map().forEach((cheie, valori) ->
                 System.out.println(cheie + ": " + valori));
-
         System.out.println("\nBODY:");
         System.out.println(response.body());
-
         System.out.println("=============================");
     }
 }
