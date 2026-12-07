@@ -42,4 +42,9 @@ public class MeniuController {
     public ResponseEntity<String> eroareValidare(IllegalArgumentException e) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
     }
+
+    @PatchMapping("/{id}/disponibil")
+    public Meniu seteazaDisponibil(@PathVariable Long id, @RequestParam boolean valoare) {
+        return meniuService.seteazaDisponibil(id, valoare);
+    }
 }

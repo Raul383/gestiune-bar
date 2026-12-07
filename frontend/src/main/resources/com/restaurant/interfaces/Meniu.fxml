@@ -1,10 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import javafx.scene.control.ListView?>
-<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
 
 <BorderPane xmlns:fx="http://javafx.com/fxml"
+            styleClass="dashboard-root"
             fx:controller="com.restaurant.controller.InterfataMeniuController">
+    <top>
+        <HBox spacing="10" alignment="CENTER_LEFT" styleClass="page-header">
+            <Button text="← Înapoi" onAction="#inapoi" styleClass="meniu-secondary-button"/>
+            <Label text="Meniu" styleClass="meniu-title"/>
+            <TextField fx:id="cautare" promptText="Caută produs..." styleClass="meniu-search"/>
+            <ComboBox fx:id="filtruCategorie" promptText="Toate categoriile" styleClass="meniu-filter"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Disponibil / Indisponibil" onAction="#comutaDisponibil" styleClass="meniu-secondary-button"/>
+            <Button text="Editează" onAction="#editeaza" styleClass="meniu-secondary-button"/>
+            <Button text="Șterge" onAction="#sterge" styleClass="meniu-danger-button"/>
+            <Button text="+ Adaugă produs" onAction="#adauga" styleClass="meniu-primary-button"/>
+        </HBox>
+    </top>
     <center>
-        <ListView fx:id="lista"/>
+        <ScrollPane fx:id="scroll" fitToWidth="true" hbarPolicy="NEVER" styleClass="meniu-scroll">
+            <FlowPane fx:id="grila" hgap="16" vgap="16" styleClass="meniu-grid"/>
+        </ScrollPane>
     </center>
 </BorderPane>
