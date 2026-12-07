@@ -117,6 +117,34 @@ public class ApiClient {
         }
     }
 
+    //functie post: trimite un obiect ca JSON in body si citeste raspunsul
+    public <T> CompletableFuture<T> POST(String endpoint, Object body, TypeReference<T> tipRaspuns) {
+
+        String json;
+        try {
+            json = mapper.writeValueAsString(body);
+        } catch (JsonProcessingException exception) {
+            return CompletableFuture.failedFuture(exception);
+        }
+
+        HttpRequest.Builder requestBuilder = HttpRequest.newBuilder();
+        requestBuilder.uri(construiesteUri(endpoint, null));
+        requestBuilder.header("Accept", "application/json");
+        requestBuilder.header("Content-Type", "application/json");
+        requestBuilder.timeout(Duration.ofSeconds(15));
+        requestBuilder.POST(HttpRequest.BodyPublishers.ofString(json));
+        HttpRequest request = requestBuilder.build();
+        afiseazaRequest(request);
+
+        CompletableFuture<HttpResponse<String>> raspuns;
+        raspuns = httpClient.sendAsync(request, HttpResponse.BodyHandlers.ofString());
+
+        return raspuns.thenApply(response -> {
+            afiseazaResponse(response);
+            return citesteRaspuns(response, tipRaspuns);
+        });
+    }
+
     private <T> T citesteRaspuns(HttpResponse<String> response, TypeReference<T> tipRaspuns) {
         int status = response.statusCode();
         if (status < 200 || status >= 300) {
@@ -159,6 +187,9 @@ public class ApiClient {
         return URI.create(url);
     }
 
+    public String getBaseUrl() { return baseUrl; }
+
+    //fctii pt debug tell uri bla bla
     private void afiseazaRequest(HttpRequest request) {
         System.out.println("\n========== REQUEST ==========");
         System.out.println(request.method() + " " + request.uri());

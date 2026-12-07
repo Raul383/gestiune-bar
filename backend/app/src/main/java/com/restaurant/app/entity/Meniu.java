@@ -30,6 +30,9 @@ public class Meniu {
     @Column(nullable = false, precision = 15, scale = 2)
     private BigDecimal pret;
 
+    @Column(name = "imagine", length = 255)
+    private String imagine;
+
     @Builder.Default
     @Column(name = "cota_tva", nullable = false, precision = 5, scale = 2)
     private BigDecimal cotaTva = new BigDecimal("21.00");
