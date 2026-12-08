@@ -1,4 +1,4 @@
-package com.restaurant.renderer;
+package com.restaurant.renderer.meniu;
 
 import com.restaurant.model.meniu.MeniuItem;
 import javafx.geometry.Insets;
@@ -13,6 +13,7 @@ import javafx.scene.shape.Rectangle;
 public final class MeniuCardRenderer {
     private static final double LATIME = 200;
     private static final double INALTIME_POZA = 140;
+    private static final java.util.Map<String, Image> CACHE = new java.util.HashMap<>();
 
     private MeniuCardRenderer() {}
 
@@ -20,8 +21,8 @@ public final class MeniuCardRenderer {
         ImageView poza = new ImageView();
         poza.setFitWidth(LATIME);
         poza.setFitHeight(INALTIME_POZA);
-        poza.setPreserveRatio(true);
-        poza.setImage(incarcaPoza(baseUrl, item.getImagine()));
+        poza.setPreserveRatio(false);
+        incarcaPoza(poza, baseUrl, item.getImagine());
 
         StackPane cadru = new StackPane(poza);
         cadru.getStyleClass().add("meniu-image-frame");
@@ -61,8 +62,37 @@ public final class MeniuCardRenderer {
         return card;
     }
 
-    private static Image incarcaPoza(String baseUrl, String numeFisier) {
-        if (numeFisier == null || numeFisier.isBlank()) return null;
-        return new Image(baseUrl + "/images/meniu/" + numeFisier, LATIME, INALTIME_POZA, true, true, true);
+    private static void incarcaPoza(ImageView vedere, String baseUrl, String numeFisier) {
+        if (numeFisier == null || numeFisier.isBlank()) return;
+
+        String url = baseUrl + "/images/meniu/" + numeFisier;
+        Image img = CACHE.computeIfAbsent(url, u -> new Image(u, 400, 400, true, true, true));
+        vedere.setImage(img);
+
+        if (img.getProgress() == 1.0) {            // already loaded (from cache)
+            if (!img.isError()) aplicaCover(vedere, img);
+        } else {
+            img.progressProperty().addListener((obs, vechi, nou) -> {
+                if (nou.doubleValue() == 1.0 && !img.isError()) aplicaCover(vedere, img);
+            });
+        }
+    }
+
+    // taie din poză exact cât trebuie ca să umple cadrul LATIME x INALTIME_POZA
+    private static void aplicaCover(ImageView vedere, Image img) {
+        double raportCadru = LATIME / INALTIME_POZA;
+        double raportPoza = img.getWidth() / img.getHeight();
+
+        double w, h;
+        if (raportPoza > raportCadru) {          // poza e mai lată: tai din lateral
+            h = img.getHeight();
+            w = h * raportCadru;
+        } else {                                  // poza e mai înaltă: tai sus/jos
+            w = img.getWidth();
+            h = w / raportCadru;
+        }
+        double x = (img.getWidth() - w) / 2;
+        double y = (img.getHeight() - h) / 2;
+        vedere.setViewport(new javafx.geometry.Rectangle2D(x, y, w, h));
     }
 }
