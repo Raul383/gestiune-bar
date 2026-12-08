@@ -60,4 +60,8 @@ public class DashboardController {
     private void goToInventar() throws IOException {
         App.setRoot("InterfataInventar");
     }
+    @FXML
+    private void goToMeniu() throws IOException {
+        App.setRoot("Meniu");
+    }
 }

@@ -13,83 +13,107 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<BorderPane id="InterfataInventar" styleClass="app-root" stylesheets="@../style/facturi.css"
+<BorderPane id="InterfataInventar" styleClass="app-root, inventar-root" stylesheets="@../style/inventar.css"
             xmlns="http://javafx.com/javafx/17.0.2" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.restaurant.controller.InterfataInventarController">
     <top>
-        <HBox alignment="CENTER_LEFT" styleClass="page-header">
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="inventar-antet">
             <Button fx:id="btnDashboard" text="Înapoi la dashboard"
                     styleClass="secondary-button" onAction="#backToDashboard" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Label text="INVENTAR &amp; STOCURI" styleClass="inventar-eticheta" />
         </HBox>
     </top>
+
     <center>
-        <VBox spacing="14" styleClass="page-content">
-            <HBox alignment="CENTER_LEFT" spacing="16">
-                <Label text="Inventar &amp; Stocuri" styleClass="page-title" />
+        <VBox spacing="16" styleClass="inventar-content">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <VBox spacing="2">
+                    <Label text="Inventar &amp; Stocuri" styleClass="inventar-title" />
+                    <Label text="Gestionează stocurile de ingrediente, băuturi și pragurile minime de aprovizionare"
+                           styleClass="inventar-indiciu" />
+                </VBox>
                 <Region HBox.hgrow="ALWAYS" />
-                <Button fx:id="btnRefresh" text="Refresh" styleClass="secondary-button"
+                <Button fx:id="btnAdauga" text="+ Produs nou" styleClass="inventar-buton-primar"
+                        onAction="#deschideAdaugare" />
+                <Button fx:id="btnRefresh" text="Actualizează" styleClass="secondary-button"
                         onAction="#refresh" />
             </HBox>
 
-            <FlowPane hgap="14" vgap="12" alignment="BOTTOM_LEFT">
+            <FlowPane hgap="14" vgap="12" alignment="BOTTOM_LEFT" styleClass="inventar-filtre">
                 <VBox spacing="5">
-                    <Label text="Denumire produs / ingredient" />
-                    <TextField fx:id="denumireField" prefWidth="240" promptText="ex: Bere, Gin, Cafea..." />
+                    <Label text="Denumire produs / ingredient" styleClass="inventar-camp" />
+                    <TextField fx:id="denumireField" prefWidth="260" promptText="ex: Bere, Gin, Cafea..." />
                 </VBox>
                 <CheckBox fx:id="stocCriticCheck" text="Doar stoc critic (≤ stoc minim)"
-                          style="-fx-padding: 0 0 8 0;" />
-                <Button fx:id="btnCauta" text="Filtrează" onAction="#aplicaFiltre" styleClass="secondary-button" />
+                          style="-fx-padding: 0 6 9 6;" />
+                <Button fx:id="btnCauta" text="Filtrează" onAction="#aplicaFiltre" styleClass="inventar-buton-primar" />
                 <Button fx:id="btnReset" text="Resetează" onAction="#reseteazaFiltre" styleClass="secondary-button" />
             </FlowPane>
 
-            <TableView fx:id="inventarTable" VBox.vgrow="ALWAYS">
-                <columns>
-                    <TableColumn text="ID" prefWidth="60">
-                        <cellValueFactory>
-                            <PropertyValueFactory property="id" />
-                        </cellValueFactory>
-                    </TableColumn>
-                    <TableColumn text="Denumire" prefWidth="250">
-                        <cellValueFactory>
-                            <PropertyValueFactory property="denumire" />
-                        </cellValueFactory>
-                    </TableColumn>
-                    <TableColumn text="Cantitate" prefWidth="120">
-                        <cellValueFactory>
-                            <PropertyValueFactory property="cantitate" />
-                        </cellValueFactory>
-                    </TableColumn>
-                    <TableColumn text="U.M." prefWidth="80">
-                        <cellValueFactory>
-                            <PropertyValueFactory property="unitateMasura" />
-                        </cellValueFactory>
-                    </TableColumn>
-                    <TableColumn text="Stoc minim" prefWidth="120">
-                        <cellValueFactory>
-                            <PropertyValueFactory property="stocMinim" />
-                        </cellValueFactory>
-                    </TableColumn>
-                    <TableColumn text="Preț achiziție (lei)" prefWidth="140">
-                        <cellValueFactory>
-                            <PropertyValueFactory property="pretAchizitie" />
-                        </cellValueFactory>
-                    </TableColumn>
-                    <TableColumn text="Valoare stoc (lei)" prefWidth="150">
-                        <cellValueFactory>
-                            <PropertyValueFactory property="valoareTotala" />
-                        </cellValueFactory>
-                    </TableColumn>
-                </columns>
-                <placeholder>
-                    <Label text="Nu există produse în inventar." />
-                </placeholder>
-            </TableView>
+            <VBox VBox.vgrow="ALWAYS" styleClass="inventar-tabel-card">
+                <HBox alignment="CENTER_LEFT" spacing="10" styleClass="inventar-tabel-antet">
+                    <Label text="Lista produselor din stoc" styleClass="inventar-subtitlu" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Button fx:id="btnAprovizioneaza" text="Aprovizionează" styleClass="secondary-button"
+                            onAction="#deschideAprovizionare" disable="true" />
+                    <Button fx:id="btnEditeaza" text="Editează" styleClass="secondary-button"
+                            onAction="#deschideEditare" disable="true" />
+                    <Button fx:id="btnSterge" text="Șterge" styleClass="inventar-buton-pericol"
+                            onAction="#stergeSelectat" disable="true" />
+                    <Label fx:id="valoareTotalaLabel" styleClass="inventar-total-valoare" />
+                </HBox>
 
-            <HBox alignment="CENTER_LEFT" spacing="20">
-                <Label fx:id="statusLabel" styleClass="page-description" />
-                <Region HBox.hgrow="ALWAYS" />
-                <Label fx:id="valoareTotalaLabel" style="-fx-font-weight: bold; -fx-font-size: 15px; -fx-text-fill: #1d2939;" />
-            </HBox>
+                <TableView fx:id="inventarTable" VBox.vgrow="ALWAYS" styleClass="inventar-tabel">
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                    </columnResizePolicy>
+                    <columns>
+                        <TableColumn text="ID" minWidth="55" maxWidth="75">
+                            <cellValueFactory>
+                                <PropertyValueFactory property="id" />
+                            </cellValueFactory>
+                        </TableColumn>
+                        <TableColumn text="Denumire" minWidth="200">
+                            <cellValueFactory>
+                                <PropertyValueFactory property="denumire" />
+                            </cellValueFactory>
+                        </TableColumn>
+                        <TableColumn text="Cantitate" minWidth="100">
+                            <cellValueFactory>
+                                <PropertyValueFactory property="cantitate" />
+                            </cellValueFactory>
+                        </TableColumn>
+                        <TableColumn text="U.M." minWidth="75" maxWidth="95">
+                            <cellValueFactory>
+                                <PropertyValueFactory property="unitateMasura" />
+                            </cellValueFactory>
+                        </TableColumn>
+                        <TableColumn text="Stoc minim" minWidth="100">
+                            <cellValueFactory>
+                                <PropertyValueFactory property="stocMinim" />
+                            </cellValueFactory>
+                        </TableColumn>
+                        <TableColumn text="Preț achiziție (lei)" minWidth="130">
+                            <cellValueFactory>
+                                <PropertyValueFactory property="pretAchizitie" />
+                            </cellValueFactory>
+                        </TableColumn>
+                        <TableColumn text="Valoare stoc (lei)" minWidth="140" styleClass="inventar-coloana-total">
+                            <cellValueFactory>
+                                <PropertyValueFactory property="valoareTotala" />
+                            </cellValueFactory>
+                        </TableColumn>
+                    </columns>
+                    <placeholder>
+                        <Label text="Nu există produse în inventar." styleClass="inventar-indiciu" />
+                    </placeholder>
+                </TableView>
+
+                <HBox alignment="CENTER_LEFT" spacing="20">
+                    <Label fx:id="statusLabel" styleClass="inventar-status" />
+                </HBox>
+            </VBox>
         </VBox>
     </center>
 </BorderPane>
