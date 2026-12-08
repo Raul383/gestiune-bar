@@ -1,13 +1,17 @@
 package com.restaurant.app.controller;
 
 import com.restaurant.app.entity.Meniu;
+import com.restaurant.app.service.ImagineService;
 import com.restaurant.app.service.MeniuService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/meniu")
@@ -15,6 +19,7 @@ import java.util.List;
 public class MeniuController {
 
     private final MeniuService meniuService;
+    private final ImagineService imagineService;
 
     @GetMapping
     public List<Meniu> listeaza() {
@@ -24,6 +29,11 @@ public class MeniuController {
     @PostMapping
     public Meniu adauga(@RequestBody Meniu produs) {
         return meniuService.adauga(produs);
+    }
+
+    @PostMapping(value = "/imagine", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Map<String, String> incarcaImagine(@RequestParam("fisier") MultipartFile fisier) {
+        return Map.of("imagine", imagineService.salveaza(fisier));
     }
 
     @PutMapping("/{id}")

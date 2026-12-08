@@ -18,6 +18,11 @@ import java.util.Map;
 import java.util.StringJoiner;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
+import java.io.ByteArrayOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.UUID;
+
 
 public class ApiClient {
     private final String baseUrl;
@@ -98,6 +103,35 @@ public class ApiClient {
                 .DELETE()
                 .build();
         return trimite(request, null);
+    }
+
+    public <T> CompletableFuture<T> UPLOAD(String endpoint, String numeCamp, Path fisier, TypeReference<T> tipRaspuns) {
+        byte[] continut;
+        try {
+            continut = Files.readAllBytes(fisier);
+        } catch (IOException e) {
+            return CompletableFuture.failedFuture(e);
+        }
+
+        String numeFisier = fisier.getFileName().toString().replace("\"", "");
+        String tipMime = numeFisier.toLowerCase().endsWith(".png") ? "image/png" : "image/jpeg";
+        String boundary = "----Boundary" + UUID.randomUUID();
+
+        ByteArrayOutputStream corp = new ByteArrayOutputStream();
+        corp.writeBytes(("--" + boundary + "\r\n"
+                + "Content-Disposition: form-data; name=\"" + numeCamp + "\"; filename=\"" + numeFisier + "\"\r\n"
+                + "Content-Type: " + tipMime + "\r\n\r\n").getBytes(StandardCharsets.UTF_8));
+        corp.writeBytes(continut);
+        corp.writeBytes(("\r\n--" + boundary + "--\r\n").getBytes(StandardCharsets.UTF_8));
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(construiesteUri(endpoint, null))
+                .header("Accept", "application/json")
+                .header("Content-Type", "multipart/form-data; boundary=" + boundary)
+                .timeout(Duration.ofSeconds(30))
+                .POST(HttpRequest.BodyPublishers.ofByteArray(corp.toByteArray()))
+                .build();
+        return trimite(request, tipRaspuns);
     }
 
     private <T> CompletableFuture<T> trimite(HttpRequest request, TypeReference<T> tipRaspuns) {

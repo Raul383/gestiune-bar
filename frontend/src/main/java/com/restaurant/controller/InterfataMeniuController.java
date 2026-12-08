@@ -3,8 +3,9 @@ package com.restaurant.controller;
 import com.restaurant.App;
 import com.restaurant.api.MeniuApi;
 import com.restaurant.model.meniu.MeniuItem;
-import com.restaurant.renderer.FormularProdusDialog;
-import com.restaurant.renderer.MeniuCardRenderer;
+import com.restaurant.renderer.meniu.MeniuCardRenderer;
+import com.restaurant.renderer.meniu.FormularProdusDialog;
+import com.restaurant.renderer.meniu.FormularProdusDialog.Rezultat;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
@@ -124,16 +125,31 @@ public class InterfataMeniuController {
         nou.setCotaTva(new BigDecimal("21.00"));
         nou.setUnitateMasura("buc");
         nou.setDisponibil(true);
-        FormularProdusDialog.afiseaza(nou, true)
-                .ifPresent(produs -> salveaza(meniuApi.adauga(produs)));
+        FormularProdusDialog.afiseaza(nou, true, baseUrl)
+                .ifPresent(rezultat -> salveazaProdus(rezultat, true));
     }
 
     @FXML
     private void editeaza() {
         MeniuItem sel = selectat();
         if (sel == null) return;
-        FormularProdusDialog.afiseaza(sel, false)
-                .ifPresent(produs -> salveaza(meniuApi.modifica(produs.getId(), produs)));
+        FormularProdusDialog.afiseaza(sel, false, baseUrl)
+                .ifPresent(rezultat -> salveazaProdus(rezultat, false));
+    }
+
+    // Dacă s-a ales o poză, o încarcă întâi; apoi salvează produsul cu numele primit
+    private void salveazaProdus(Rezultat rezultat, boolean nou) {
+        MeniuItem produs = rezultat.produs();
+
+        CompletableFuture<MeniuItem> pregatit = (rezultat.poza() == null)
+                ? CompletableFuture.completedFuture(produs)
+                : meniuApi.incarcaImagine(rezultat.poza()).thenApply(nume -> {
+            produs.setImagine(nume);
+            return produs;
+        });
+
+        salveaza(pregatit.thenCompose(p ->
+                nou ? meniuApi.adauga(p) : meniuApi.modifica(p.getId(), p)));
     }
 
     @FXML

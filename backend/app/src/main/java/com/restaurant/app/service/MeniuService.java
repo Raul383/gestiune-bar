@@ -48,6 +48,7 @@ public class MeniuService {
         existent.setPret(nou.getPret());
         existent.setCotaTva(nou.getCotaTva());
         existent.setUnitateMasura(nou.getUnitateMasura());
+        existent.setImagine(nou.getImagine());
         return meniuRepository.save(existent);
     }
 
