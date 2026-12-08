@@ -5,6 +5,7 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.cell.PropertyValueFactory?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -81,7 +82,7 @@
                     <!-- Titlu, data si actualizare -->
                     <HBox alignment="CENTER_LEFT" spacing="16">
                         <VBox spacing="8" HBox.hgrow="ALWAYS">
-                            <Label fx:id="titleLabel" styleClass="dashboard-message-title"/>
+                            <Label fx:id="titleLabel" text="Dashboard" styleClass="dashboard-message-title"/>
                             <HBox alignment="CENTER_LEFT" spacing="8" maxWidth="-Infinity"
                                   styleClass="dashboard-date">
                                 <SVGPath styleClass="dashboard-small-icon"
@@ -89,17 +90,21 @@
                                 <Label fx:id="dataLabel" styleClass="dashboard-date-text"/>
                             </HBox>
                         </VBox>
-                        <Button text="Actualizează" onAction="#refresh" styleClass="dashboard-refresh-button">
-                            <graphic>
-                                <SVGPath styleClass="dashboard-small-icon"
-                                         content="M 20 8 A 8 8 0 1 0 20 16 M 20 3 L 20 8 L 15 8"/>
-                            </graphic>
-                        </Button>
+                        <VBox alignment="CENTER_RIGHT" spacing="6">
+                            <Button fx:id="btnRefresh" text="Actualizează" onAction="#refresh" styleClass="dashboard-refresh-button">
+                                <graphic>
+                                    <SVGPath styleClass="dashboard-small-icon"
+                                             content="M 20 8 A 8 8 0 1 0 20 16 M 20 3 L 20 8 L 15 8"/>
+                                </graphic>
+                            </Button>
+                            <Label fx:id="statusLabel" maxWidth="230" wrapText="true" alignment="CENTER_RIGHT"
+                                   visible="false" managed="false" styleClass="dashboard-panel-caption"/>
+                        </VBox>
                     </HBox>
 
                     <!-- Carduri statistici -->
                     <HBox spacing="14">
-                        <VBox spacing="12" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS"
+                        <VBox spacing="8" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS"
                               styleClass="dashboard-stat-card, dashboard-stat-primary">
                             <HBox alignment="CENTER_LEFT" spacing="8">
                                 <Label text="Vânzări azi" styleClass="dashboard-stat-title"/>
@@ -113,9 +118,8 @@
                                 <Label fx:id="vanzariLabel" text="—" styleClass="dashboard-stat-value"/>
                                 <Label text="lei" styleClass="dashboard-stat-unit"/>
                             </HBox>
-                            <Label text="Din bonurile emise" styleClass="dashboard-stat-caption" wrapText="true"/>
                         </VBox>
-                        <VBox spacing="12" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS"
+                        <VBox spacing="8" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS"
                               styleClass="dashboard-stat-card">
                             <HBox alignment="CENTER_LEFT" spacing="8">
                                 <Label text="Bonuri emise" styleClass="dashboard-stat-title"/>
@@ -126,9 +130,8 @@
                                 </StackPane>
                             </HBox>
                             <Label fx:id="bonuriLabel" text="—" styleClass="dashboard-stat-value"/>
-                            <Label text="Numărul de bonuri de azi" styleClass="dashboard-stat-caption" wrapText="true"/>
                         </VBox>
-                        <VBox spacing="12" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS"
+                        <VBox spacing="8" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS"
                               styleClass="dashboard-stat-card">
                             <HBox alignment="CENTER_LEFT" spacing="8">
                                 <Label text="Bon mediu" styleClass="dashboard-stat-title"/>
@@ -142,9 +145,8 @@
                                 <Label fx:id="bonMediuLabel" text="—" styleClass="dashboard-stat-value"/>
                                 <Label text="lei" styleClass="dashboard-stat-unit"/>
                             </HBox>
-                            <Label text="Valoarea medie a unui bon" styleClass="dashboard-stat-caption" wrapText="true"/>
                         </VBox>
-                        <VBox spacing="12" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS"
+                        <VBox spacing="8" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS"
                               styleClass="dashboard-stat-card">
                             <HBox alignment="CENTER_LEFT" spacing="8">
                                 <Label text="Comenzi deschise" wrapText="true" styleClass="dashboard-stat-title"/>
@@ -155,20 +157,16 @@
                                 </StackPane>
                             </HBox>
                             <Label fx:id="comenziDeschiseLabel" text="—" styleClass="dashboard-stat-value"/>
-                            <Label text="În lucru acum" styleClass="dashboard-stat-caption" wrapText="true"/>
                         </VBox>
                     </HBox>
 
                     <!-- Produse vandute si stocuri -->
                     <HBox spacing="18" minHeight="300" prefHeight="340" VBox.vgrow="ALWAYS">
-                        <VBox spacing="16" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS"
+                        <VBox spacing="12" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS"
                               styleClass="dashboard-panel">
-                            <HBox alignment="CENTER_LEFT" spacing="10">
-                                <VBox spacing="5" HBox.hgrow="ALWAYS">
-                                    <Label text="Cele mai vândute produse" wrapText="true" styleClass="dashboard-panel-title"/>
-                                    <Label text="Cantități și valoarea vânzărilor de azi" wrapText="true"
-                                           styleClass="dashboard-panel-caption"/>
-                                </VBox>
+                            <HBox alignment="CENTER_LEFT" spacing="10" minHeight="28">
+                                <Label text="Cele mai vândute produse" wrapText="true" styleClass="dashboard-panel-title"/>
+                                <Region HBox.hgrow="ALWAYS"/>
                                 <Label text="TOP 5" styleClass="dashboard-badge"/>
                             </HBox>
                             <TableView fx:id="produseVanduteTable" minHeight="160" prefHeight="230"
@@ -177,9 +175,21 @@
                                     <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
                                 </columnResizePolicy>
                                 <columns>
-                                    <TableColumn text="Produs" prefWidth="190" minWidth="105"/>
-                                    <TableColumn text="Cant." prefWidth="75" minWidth="60" styleClass="dashboard-number-column"/>
-                                    <TableColumn text="Valoare (lei)" prefWidth="110" minWidth="95" styleClass="dashboard-number-column"/>
+                                    <TableColumn text="Produs" prefWidth="190" minWidth="105">
+                                        <cellValueFactory>
+                                            <PropertyValueFactory property="denumire"/>
+                                        </cellValueFactory>
+                                    </TableColumn>
+                                    <TableColumn fx:id="cantitateProdusColumn" text="Cant." prefWidth="75" minWidth="60" styleClass="dashboard-number-column">
+                                        <cellValueFactory>
+                                            <PropertyValueFactory property="cantitate"/>
+                                        </cellValueFactory>
+                                    </TableColumn>
+                                    <TableColumn fx:id="valoareProdusColumn" text="Valoare (lei)" prefWidth="110" minWidth="95" styleClass="dashboard-number-column">
+                                        <cellValueFactory>
+                                            <PropertyValueFactory property="valoare"/>
+                                        </cellValueFactory>
+                                    </TableColumn>
                                 </columns>
                                 <placeholder>
                                     <VBox alignment="CENTER" spacing="12" styleClass="dashboard-empty-state">
@@ -190,23 +200,35 @@
                                 </placeholder>
                             </TableView>
                         </VBox>
-                        <VBox spacing="16" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS"
+                        <VBox spacing="12" prefWidth="0" minWidth="0" HBox.hgrow="ALWAYS"
                               styleClass="dashboard-panel">
-                            <VBox spacing="5">
-                                <Label text="Stocuri de completat" styleClass="dashboard-panel-title"/>
-                                <Label text="Produse aflate sub stocul minim" wrapText="true"
-                                       styleClass="dashboard-panel-caption"/>
-                            </VBox>
+                            <Label text="Stocuri de completat" minHeight="28" styleClass="dashboard-panel-title"/>
                             <TableView fx:id="stocuriTable" minHeight="160" prefHeight="230"
                                        VBox.vgrow="ALWAYS" styleClass="dashboard-table">
                                 <columnResizePolicy>
                                     <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
                                 </columnResizePolicy>
                                 <columns>
-                                    <TableColumn text="Produs" prefWidth="155" minWidth="105"/>
-                                    <TableColumn text="Stoc" prefWidth="75" minWidth="55" styleClass="dashboard-number-column"/>
-                                    <TableColumn text="Minim" prefWidth="75" minWidth="55" styleClass="dashboard-number-column"/>
-                                    <TableColumn text="U.M." prefWidth="55" minWidth="45"/>
+                                    <TableColumn text="Produs" prefWidth="155" minWidth="105">
+                                        <cellValueFactory>
+                                            <PropertyValueFactory property="denumire"/>
+                                        </cellValueFactory>
+                                    </TableColumn>
+                                    <TableColumn fx:id="stocColumn" text="Stoc" prefWidth="75" minWidth="55" styleClass="dashboard-number-column">
+                                        <cellValueFactory>
+                                            <PropertyValueFactory property="cantitate"/>
+                                        </cellValueFactory>
+                                    </TableColumn>
+                                    <TableColumn fx:id="stocMinimColumn" text="Minim" prefWidth="75" minWidth="55" styleClass="dashboard-number-column">
+                                        <cellValueFactory>
+                                            <PropertyValueFactory property="stocMinim"/>
+                                        </cellValueFactory>
+                                    </TableColumn>
+                                    <TableColumn text="U.M." prefWidth="55" minWidth="45">
+                                        <cellValueFactory>
+                                            <PropertyValueFactory property="unitateMasura"/>
+                                        </cellValueFactory>
+                                    </TableColumn>
                                 </columns>
                                 <placeholder>
                                     <VBox alignment="CENTER" spacing="12" styleClass="dashboard-empty-state">

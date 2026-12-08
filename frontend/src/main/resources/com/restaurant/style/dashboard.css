@@ -170,7 +170,7 @@
 
 /* Carduri statistici */
 .dashboard-stat-card {
-    -fx-padding: 18;
+    -fx-padding: 16;
     -fx-background-color: #fffdf9;
     -fx-background-radius: 13;
     -fx-border-color: #e8dccf;
@@ -195,11 +195,6 @@
     -fx-text-fill: #8c7561;
 }
 
-.dashboard-stat-caption {
-    -fx-font-size: 12px;
-    -fx-text-fill: #8b7765;
-}
-
 .dashboard-stat-icon-box {
     -fx-min-width: 32;
     -fx-pref-width: 32;
@@ -221,7 +216,6 @@
     -fx-text-fill: #fffaf3;
 }
 
-.dashboard-stat-primary .dashboard-stat-caption,
 .dashboard-stat-primary .dashboard-stat-unit {
     -fx-text-fill: #e4cdb7;
 }
