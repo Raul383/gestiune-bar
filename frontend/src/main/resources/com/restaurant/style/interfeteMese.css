@@ -1,0 +1,217 @@
+
+/* Fundal general */
+.app-root {
+    -fx-background-color: #faf6f1;
+}
+
+/* Antet */
+.page-header {
+    -fx-background-color: #e7cdb5;
+}
+
+/* Footer */
+.page-footer {
+    -fx-background-color: #f1eae2;
+}
+
+.section-title {
+    -fx-text-fill: #513b2e;
+    -fx-font-family: "Segoe UI";
+    -fx-font-weight: bold;
+}
+
+/* Butoane secundare */
+
+/* Butoane */
+.secondary-button,
+.menu-panel Button,
+.menu-panel ToggleButton {
+    -fx-background-color: #b78f70;
+    -fx-text-fill: #fff5e9;
+    -fx-border-color: #a77d5e;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-font-family: "Segoe UI";
+    -fx-cursor: hand;
+}
+
+/* Hover */
+.secondary-button:hover,
+.menu-panel Button:hover,
+.menu-panel ToggleButton:hover {
+    -fx-background-color: #c6a487;
+    -fx-text-fill: #38281d;
+}
+
+/* Apăsare */
+.secondary-button:pressed,
+.menu-panel Button:pressed,
+.menu-panel ToggleButton:pressed {
+    -fx-background-color: #d3b092;
+}
+
+/* ToggleButton selectat */
+.menu-panel ToggleButton:selected {
+    -fx-background-color: #d3b092;
+    -fx-border-color: #d3b092;
+    -fx-text-fill: #38281d;
+}
+
+
+/* Zona Canvas */
+.canvas-pane {
+    -fx-background-color: #fffdf9;
+}
+
+/* Panoul lateral */
+.menu-panel {
+    -fx-background-color:transparent;
+    /* #f2e5d8;*/
+}
+
+/* Titluri și etichete */
+.label {
+    -fx-text-fill: #513b2e;
+    -fx-font-family: "Segoe UI";
+}
+
+.section-label {
+    -fx-text-fill: #38281d;
+    -fx-font-weight: bold;
+}
+
+/* Separatoare */
+.separator .line {
+    -fx-border-color: #d3b092;
+}
+
+/* Radio buttons */
+.radio-button {
+    -fx-text-fill: #493325;
+}
+
+.radio-button .radio {
+    -fx-background-color: #fff5e9;
+    -fx-border-color: transparent;
+}
+
+.radio-button:selected .radio .dot {
+    -fx-background-color: #8a6144;
+}
+
+/* Antet */
+.page-header {
+    -fx-background-color: #e7cdb5;
+}
+
+/* Footer */
+.page-footer {
+    -fx-background-color: #f1eae2;
+}
+
+/* Zona Canvas */
+.canvas-pane {
+    -fx-background-color: #fffdf9;
+}
+
+/* Panoul lateral */
+.menu-panel {
+    -fx-background-color: transparent;
+}
+
+/* ScrollPane */
+.scroll-pane {
+    -fx-background-color: linear-gradient(to top, #f1eae2, #e7cdb5);
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+}
+
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* Panoul lateral și panourile interioare */
+.menu-panel,
+.menu-panel VBox,
+.menu-panel HBox {
+    -fx-background-color: transparent;
+}
+
+/* Text de informare */
+#infoLabel {
+    -fx-text-fill: #654b3a;
+}
+
+/* Slidere */
+.slider .track {
+    -fx-background-color: #e7cdb5;
+    -fx-background-radius: 5px;
+    -fx-background-insets: 0;
+}
+
+.slider .thumb {
+    -fx-background-color: #b78f70;
+    -fx-background-radius: 10px;
+    -fx-border-color: #a57c5e;
+    -fx-border-radius: 10px;
+    -fx-border-width: 1px;
+    -fx-effect: dropshadow(gaussian, rgba(80, 55, 35, 0.15), 3, 0, 0, 1);
+}
+
+.slider .thumb:hover {
+    -fx-background-color: #c6a487;
+    -fx-border-color: #8a6144;
+}
+
+.slider:focused .thumb {
+    -fx-border-color: #8a6144;
+}
+
+
+/* Bara de scroll verticală și orizontală */
+.scroll-bar:vertical,
+.scroll-bar:horizontal {
+    -fx-background-color: #f1eae2;
+    -fx-background-radius: 8px;
+    -fx-padding: 2px;
+}
+
+/* Cursorul barei de scroll */
+.scroll-bar .thumb {
+    -fx-background-color: #c6a487;
+    -fx-background-radius: 8px;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: #b78f70;
+}
+
+.scroll-bar .thumb:pressed {
+    -fx-background-color: #a57c5e;
+}
+
+/* Săgețile barei de scroll */
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 4px;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-background-color: #8a6144;
+}
+
+/* Bara de separare a SplitPane */
+.split-pane > .split-pane-divider {
+    -fx-background-color: #e7cdb5;
+    -fx-padding: 0 3px 0 3px;
+}
+
+.split-pane > .split-pane-divider:hover {
+    -fx-background-color: #d3b092;
+}
+
+.split-pane > .split-pane-divider:pressed {
+    -fx-background-color: #c6a487;
+}

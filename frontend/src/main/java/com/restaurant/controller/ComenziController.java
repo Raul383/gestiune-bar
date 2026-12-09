@@ -104,6 +104,7 @@ public class ComenziController {
 
         // Buton ștergere
         Button btnSterge = new Button("−");
+        btnSterge.getStyleClass().add("comenzi-remove-button");
 
         btnSterge.setOnAction(
                 event -> stergeFactura(factura, produseFactura)

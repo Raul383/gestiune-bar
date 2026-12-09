@@ -19,7 +19,7 @@
 
 <?import javafx.geometry.Insets?>
 
-<BorderPane id="interfataMeseView" styleClass="app-root" stylesheets="@../style/mese.css" xmlns="http://javafx.com/javafx/17.0.2" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.restaurant.controller.InterfataMeseController">
+<BorderPane id="interfataMeseView" styleClass="app-root" stylesheets="@../style/mese.css, @../style/interfeteMese.css" xmlns="http://javafx.com/javafx/17.0.2" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.restaurant.controller.InterfataMeseController">
     <top>
         <HBox alignment="CENTER_LEFT" spacing="20" styleClass="page-header">
             <Button fx:id="btnDashboard" text="Înapoi la dashboard"
@@ -30,24 +30,24 @@
     <center>
         <SplitPane fx:id="mainSplitPane" dividerPositions="0.67" orientation="HORIZONTAL"  minWidth="0" minHeight="0">
             <!-- Partea stângă: canvas alb -->
-            <AnchorPane fx:id="canvasPane" minWidth="0" minHeight="0" style="-fx-background-color: white;">
+            <AnchorPane fx:id="canvasPane" minWidth="0" minHeight="0" style="-fx-background-color: white;" styleClass="canvas-pane">
                 <Canvas fx:id="restaurantCanvas"
                         AnchorPane.topAnchor="0.0"
                         AnchorPane.rightAnchor="0.0"
                         AnchorPane.bottomAnchor="0.0"
                         AnchorPane.leftAnchor="0.0" />
             </AnchorPane>
-            <ScrollPane  fx:id="menuScrollPane" fitToWidth="true" hbarPolicy="AS_NEEDED" style="-fx-background-color: transparent;" vbarPolicy="AS_NEEDED">
+            <ScrollPane  fx:id="menuScrollPane" fitToWidth="true" hbarPolicy="AS_NEEDED" vbarPolicy="AS_NEEDED">
                 <!-- Partea dreaptă: meniu debug gri -->
-                <VBox fx:id="menuPanel" prefWidth="300" spacing="10" style="-fx-background-color: #dddddd;">
+                <VBox fx:id="menuPanel" prefWidth="300" spacing="10"  styleClass="menu-panel">
                     <!-- Flip-flop: Masă / Obstacol -->
-                    <Label style="-fx-font-weight: bold;" text="Tip element:" />
+                    <Label style="-fx-font-weight: bold;" text="Tip element:" styleClass="section-label"/>
                     <HBox spacing="15">
-                        <RadioButton fx:id="radioMasa" focusTraversable="false" selected="true" text="Masă" />
-                        <RadioButton fx:id="radioObstacol" focusTraversable="false" text="Obstacol" />
+                        <RadioButton fx:id="radioMasa" focusTraversable="false" selected="true" text="Masă" styleClass="radio-button"/>
+                        <RadioButton fx:id="radioObstacol" focusTraversable="false" text="Obstacol" styleClass="radio-button"/>
                     </HBox>
 
-                    <Label style="-fx-font-weight: bold; -fx-padding: 10;" text="Panou de control" />
+                    <Label style="-fx-font-weight: bold; -fx-padding: 10;" text="Panou de control" styleClass="section-label"/>
 
                     <!-- Rândul 1: Select, Draw, Axe, Save -->
                     <HBox spacing="10" style="-fx-padding: 10;">
@@ -83,8 +83,7 @@
                         -->
                         
                         <HBox alignment="CENTER_LEFT" spacing="5">
-                            <Label text="Formă de desenat:"
-                                style="-fx-font-weight: bold;" />
+                            <Label text="Formă de desenat:" styleClass="section-label"/>
 
                             <Region HBox.hgrow="ALWAYS" />
 
@@ -201,7 +200,7 @@
     </center>
     <bottom>
         <HBox alignment="CENTER_RIGHT"
-            spacing="10">
+            spacing="10" styleClass="page-footer">
 
             <padding>
                 <Insets top="10" right="10" bottom="10" left="10"/>
