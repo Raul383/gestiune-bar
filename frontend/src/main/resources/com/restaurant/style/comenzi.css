@@ -1,0 +1,167 @@
+
+/* Fundal general */
+.comenzi-root {
+    -fx-background-color: #faf6f1;
+    -fx-font-family: "Segoe UI";
+}
+
+/* Antet */
+.comenzi-header {
+    -fx-background-color: #e7cdb5;
+    -fx-padding: 16px 22px;
+    -fx-border-color: transparent transparent #ddbea4 transparent;
+}
+
+.comenzi-titlu {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #513b2e;
+}
+
+/* Conținut */
+.comenzi-content {
+    -fx-background-color: #faf6f1;
+}
+
+/* Panourile pentru comandă și facturi */
+.comenzi-panel {
+    -fx-padding: 15px;
+    -fx-background-color: #f1eae2;
+    -fx-background-radius: 10px;
+}
+
+/* Titluri */
+.comenzi-subtitlu {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #513b2e;
+}
+
+/* Lista de produse */
+.comenzi-lista {
+    -fx-background-color: #fffdf9;
+    -fx-background-insets: 0;
+    -fx-border-color: #e6ddd4;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-control-inner-background: #fffdf9;
+    -fx-control-inner-background-alt: #fdfbf8;
+    -fx-accent: #eddbca;
+    -fx-selection-bar: #eddbca;
+    -fx-selection-bar-non-focused: #eddbca;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.comenzi-lista .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #4a3b30;
+    -fx-padding: 9px;
+}
+
+.comenzi-lista .list-cell:filled:hover {
+    -fx-background-color: #f8eee4;
+}
+
+.comenzi-lista .list-cell:filled:selected {
+    -fx-background-color: #eddbca;
+    -fx-text-fill: #38281d;
+}
+
+/* Total */
+.comenzi-total {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #654b3a;
+    -fx-padding: 8px 4px;
+}
+
+/* Buton adăugare factură */
+.comenzi-add-button {
+    -fx-background-color: #b78f70;
+    -fx-text-fill: #fff5e9;
+    -fx-border-color: #a77d5e;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.comenzi-add-button:hover {
+    -fx-background-color: #c6a487;
+    -fx-text-fill: #38281d;
+}
+
+.comenzi-add-button:pressed {
+    -fx-background-color: #d3b092;
+}
+
+/* ScrollPane */
+.comenzi-scroll {
+    -fx-background-color: linear-gradient(to bottom, #f1eae2, #e7cdb5);
+    -fx-background: linear-gradient(to bottom, #f1eae2, #e7cdb5);
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+}
+
+.comenzi-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* Container facturi */
+.comenzi-facturi-container {
+    -fx-background-color: transparent;
+}
+
+/* Bare de scroll */
+.comenzi-root .scroll-bar:vertical,
+.comenzi-root .scroll-bar:horizontal {
+    -fx-background-color: #f1eae2;
+    -fx-background-radius: 8px;
+    -fx-padding: 2px;
+}
+
+.comenzi-root .scroll-bar .thumb {
+    -fx-background-color: #c6a487;
+    -fx-background-radius: 8px;
+}
+
+.comenzi-root .scroll-bar .thumb:hover {
+    -fx-background-color: #b78f70;
+}
+
+.comenzi-root .scroll-bar .thumb:pressed {
+    -fx-background-color: #a57c5e;
+}
+
+.comenzi-root .scroll-bar .increment-button,
+.comenzi-root .scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+}
+
+.comenzi-root .scroll-bar .increment-arrow,
+.comenzi-root .scroll-bar .decrement-arrow {
+    -fx-background-color: #8a6144;
+}
+
+/* Buton ștergere factură */
+.comenzi-remove-button {
+    -fx-background-color: #b78f70;
+    -fx-text-fill: #fff5e9;
+    -fx-border-color: #a77d5e;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.comenzi-remove-button:hover {
+    -fx-background-color: #c6a487;
+    -fx-text-fill: #38281d;
+}
+
+.comenzi-remove-button:pressed {
+    -fx-background-color: #d3b092;
+}
