@@ -100,7 +100,7 @@
 /* ScrollPane */
 .comenzi-scroll {
     -fx-background-color: linear-gradient(to bottom, #f1eae2, #e7cdb5);
-    -fx-background: linear-gradient(to bottom, #f1eae2, #e7cdb5);
+    /*-fx-background: linear-gradient(to bottom, #f1eae2, #e7cdb5);*/
     -fx-background-insets: 0;
     -fx-border-color: transparent;
 }
