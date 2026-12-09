@@ -121,6 +121,8 @@ CREATE TABLE Comanda_Linii (
     meniu_id        BIGINT UNSIGNED NOT NULL,
     cantitate       DECIMAL(10,3) NOT NULL DEFAULT 1.000,
     observatii      VARCHAR(255) NULL,              -- ex: "fără ceapă"
+    pret_unitar     DECIMAL(15,2) NOT NULL,
+    cota_tva        DECIMAL(5,2) NOT NULL,
     PRIMARY KEY (id),
     FOREIGN KEY (comanda_id) REFERENCES Comenzi(id) ON DELETE CASCADE,
     FOREIGN KEY (meniu_id)   REFERENCES Meniu(id)   ON DELETE RESTRICT,

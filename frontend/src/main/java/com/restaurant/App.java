@@ -1,9 +1,13 @@
 package com.restaurant;
 
 import com.restaurant.api.ApiClient;
+import com.restaurant.api.DashboardApi;
 import com.restaurant.api.FacturiApi;
+import com.restaurant.api.MeniuApi;
 import com.restaurant.api.InventarApi;
 import com.restaurant.controller.InterfataFacturiController;
+import com.restaurant.controller.DashboardController;
+import com.restaurant.controller.InterfataMeniuController;
 import com.restaurant.controller.InterfataInventarController;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -20,8 +24,10 @@ public class App extends Application {
 
     private static Scene scene;
     private static ApiClient apiClient;
+    private static DashboardApi dashboardApi;
     private static FacturiApi facturiApi;
     private static InventarApi inventarApi;
+    private static MeniuApi meniuApi;
 
     @Override
     public void start(Stage stage) throws IOException {
@@ -38,8 +44,10 @@ public class App extends Application {
     private void initializeazaDependente() {
         // Un singur client HTTP, reutilizabil de API-urile secțiunilor.
         apiClient = new ApiClient();
+        dashboardApi = new DashboardApi(apiClient);
         facturiApi = new FacturiApi(apiClient);
         inventarApi = new InventarApi(apiClient);
+        meniuApi = new MeniuApi(apiClient);
     }
 
     public static void setRoot(String fxml) throws IOException {
@@ -55,8 +63,15 @@ public class App extends Application {
     }
 
     private static void initializeazaController(Object controller) {
+        if (controller instanceof DashboardController dashboardController) {
+            dashboardController.initializeaza(dashboardApi);
+        }
         if (controller instanceof InterfataFacturiController facturiController) {
             facturiController.initializeaza(facturiApi);
+        }
+        if (controller instanceof InterfataMeniuController) {
+            InterfataMeniuController  meniuController = (InterfataMeniuController)   controller;
+            meniuController.initializeaza(meniuApi,apiClient.getBaseUrl());
         }
         if (controller instanceof InterfataInventarController inventarController) {
             inventarController.initializeaza(inventarApi);
