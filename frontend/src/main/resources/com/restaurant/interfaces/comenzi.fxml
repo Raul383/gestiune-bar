@@ -13,10 +13,16 @@
             xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.restaurant.controller.ComenziController"
             styleClass="comenzi-root"
+                minWidth="1"
+    minHeight="1"
             stylesheets="@../style/comenzi.css">
 
     <top>
-        <HBox alignment="CENTER_LEFT" spacing="10" styleClass="comenzi-header">
+        <HBox alignment="CENTER_LEFT" spacing="20" styleClass="comenzi-header">
+            <Button text="Înapoi la mese"
+                onAction="#inapoiLaMese"
+                styleClass="secondary-button"/>
+            
             <Label text="Gestionare comenzi"
                     styleClass="comenzi-titlu"/>
         </HBox>

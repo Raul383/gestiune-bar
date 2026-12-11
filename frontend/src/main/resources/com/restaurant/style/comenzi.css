@@ -99,7 +99,10 @@
 
 /* ScrollPane */
 .comenzi-scroll {
-    -fx-background-color: linear-gradient(to bottom, #f1eae2, #e7cdb5);
+    /*
+    -fx-background-color: linear-gradient(to bottom, #f1eae2, #e7cdb5);*/
+
+     -fx-background-color: #f1eae2;
     /*-fx-background: linear-gradient(to bottom, #f1eae2, #e7cdb5);*/
     -fx-background-insets: 0;
     -fx-border-color: transparent;
@@ -164,4 +167,16 @@
 
 .comenzi-remove-button:pressed {
     -fx-background-color: #d3b092;
+}
+
+.secondary-button {
+    -fx-background-color: #b78f70;
+    -fx-text-fill: #fff5e9;
+    -fx-border-color: #a77d5e;
+    -fx-border-radius: 8px;
+    -fx-background-radius: 8px;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-padding: 9px 16px;
+    -fx-cursor: hand;
 }

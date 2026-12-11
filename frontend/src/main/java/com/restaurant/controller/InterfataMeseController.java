@@ -2,6 +2,7 @@ package com.restaurant.controller;
 
 import com.restaurant.constants.ConstantsMese;
 
+import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 
@@ -332,7 +333,21 @@ public class InterfataMeseController implements ConstantsMese {
         try {
             // Obținem produsele de la API-ul de test
             var produse = ApiComandaTest.getProduse();
+            //var produse = new java.util.ArrayList<Map<String, Object>>();
 
+            Scene scenaMese = btnVerificaComanda.getScene();
+
+            System.out.println("\n========== DESCHIDERE COMENZI ==========");
+            System.out.println("Scena Mese: "
+                    + scenaMese.getWidth() + " x " + scenaMese.getHeight());
+
+            System.out.println("Canvas: "
+                    + restaurantCanvas.getWidth() + " x "
+                    + restaurantCanvas.getHeight());
+
+            System.out.println("CanvasPane: "
+                    + canvasPane.getWidth() + " x "
+                    + canvasPane.getHeight());
             // Încărcăm interfața comenzilor
             FXMLLoader loader = new FXMLLoader(
                 getClass().getResource("/com/restaurant/interfaces/comenzi.fxml")
@@ -340,15 +355,63 @@ public class InterfataMeseController implements ConstantsMese {
 
             Parent root = loader.load();
 
+            // PRINT 1: imediat după încărcarea FXML
+            System.out.println("\n=== ROOT DUPĂ LOADER.LOAD() ===");
+            System.out.println("Bounds: " + root.getBoundsInLocal());
+            System.out.println("Layout: " + root.getLayoutBounds());
+
             // Obținem controller-ul interfeței comenzilor
             ComenziController controller = loader.getController();
 
-            // Transmitem produsele către noua interfață
+            // Transmitem produsele
             controller.incarcaProduse(produse);
 
-            // Schimbăm interfața afișată în fereastra curentă
-            Stage stage = (Stage) btnVerificaComanda.getScene().getWindow();
-            stage.setScene(new Scene(root));
+                        // Transmitem scena la care trebuie să revenim
+            controller.setScenaMese(scenaMese);
+
+            Stage stage = (Stage) scenaMese.getWindow();
+
+            // Deschidem comenzile la aceleași dimensiuni
+
+                    // Creăm scena nouă
+            Scene scenaComenzi = new Scene(
+                root,
+                scenaMese.getWidth(),
+                scenaMese.getHeight()
+            );
+
+                    // PRINT 2: după crearea scenei, înainte de atașare
+            System.out.println("\n=== SCENA COMENZI ÎNAINTE DE ATAȘARE ===");
+            System.out.println("Scene: "
+                    + scenaComenzi.getWidth() + " x "
+                    + scenaComenzi.getHeight());
+            System.out.println("Root: " + root.getBoundsInLocal());
+
+            stage.setScene(scenaComenzi);
+
+            Platform.runLater(() -> {
+                System.out.println("\n=== ÎNAINTE DE APPLY CSS / LAYOUT ===");
+                System.out.println("Stage showing: " + stage.isShowing());
+                System.out.println("Scene atașată: " + (stage.getScene() == scenaComenzi));
+                System.out.println("Root atașat la scenă: " + (root.getScene() == scenaComenzi));
+                System.out.println("Root visible: " + root.isVisible());
+
+                root.applyCss();
+                root.requestLayout();
+                root.layout();
+
+                System.out.println("\n=== DUPĂ APPLY CSS / LAYOUT ===");
+                System.out.println("Root: " + root.getBoundsInLocal());
+            });
+
+                    // PRINT 3: imediat după atașare
+            System.out.println("\n=== DUPĂ STAGE.SETSCENE() ===");
+            System.out.println("Stage: "
+                    + stage.getWidth() + " x " + stage.getHeight());
+            System.out.println("Scene: "
+                    + scenaComenzi.getWidth() + " x "
+                    + scenaComenzi.getHeight());
+            System.out.println("Root: " + root.getBoundsInLocal());
 
         } catch (IOException e) {
             e.printStackTrace();
