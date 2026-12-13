@@ -160,6 +160,11 @@ public class DashboardController {
 
     // Navigare
     @FXML
+    private void goToRapoarte() throws IOException {
+        App.setRoot("InterfataRapoarte");
+    }
+
+    @FXML
     private void goToMese() throws IOException {
         App.setRoot("interfataMese");
     }

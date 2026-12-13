@@ -5,10 +5,13 @@ module com.restaurant {
     requires java.net.http;
     requires com.fasterxml.jackson.databind;
     requires com.fasterxml.jackson.datatype.jsr310;
+    requires org.apache.pdfbox;
+    requires org.apache.commons.logging;
 
     opens com.restaurant to javafx.fxml;
     opens com.restaurant.controller to javafx.fxml;
     opens com.restaurant.model.dashboard to com.fasterxml.jackson.databind, javafx.base;
+    opens com.restaurant.model.rapoarte to com.fasterxml.jackson.databind, javafx.base;
     opens com.restaurant.model.facturi to com.fasterxml.jackson.databind, javafx.base;
     opens com.restaurant.model.inventar to com.fasterxml.jackson.databind, javafx.base;
     opens com.restaurant.model.meniu to com.fasterxml.jackson.databind;

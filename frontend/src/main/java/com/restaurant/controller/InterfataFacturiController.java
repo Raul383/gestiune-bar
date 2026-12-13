@@ -13,6 +13,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -43,6 +45,7 @@ public class InterfataFacturiController {
 
     // Lista de bonuri.
     @FXML private TableView<Factura> facturiTable;
+    @FXML private TableColumn<Factura, String> metodaPlataColumn;
     @FXML private Button btnRefresh;
     @FXML private Label statusLabel;
 
@@ -58,6 +61,7 @@ public class InterfataFacturiController {
     @FXML private Label facturaTitluLabel;
     @FXML private Label dataEmiteriiLabel;
     @FXML private Label metodaPlataLabel;
+    @FXML private HBox plataBonBox;
     @FXML private Label comandaLabel;
     @FXML private Label vanzatorDenumireLabel;
     @FXML private Label vanzatorCuiLabel;
@@ -79,11 +83,25 @@ public class InterfataFacturiController {
     @FXML
     private void initialize() {
         facturiTable.setRowFactory(this::creeazaRand);
+        metodaPlataColumn.setCellFactory(this::creeazaCelulaPlata);
     }
 
     public void initializeaza(FacturiApi facturiApi) {
         this.facturiApi = facturiApi;
         refresh();
+    }
+
+    private TableCell<Factura, String> creeazaCelulaPlata(TableColumn<Factura, String> coloana) {
+        return new TableCell<>() {
+            @Override
+            protected void updateItem(String cod, boolean gol) {
+                super.updateItem(cod, gol);
+                setText(null);
+                if (!gol) {
+                    setText(metodaPlataDetaliu(cod));
+                }
+            }
+        };
     }
 
     private TableRow<Factura> creeazaRand(TableView<Factura> tabel) {
@@ -222,7 +240,9 @@ public class InterfataFacturiController {
         facturaTitluLabel.setText("Bon " + textDetaliu(factura.getSeria())
                 + "-" + textDetaliu(factura.getNumar()));
         dataEmiteriiLabel.setText(dataDetaliu(factura.getDataEmiterii()));
-        metodaPlataLabel.setText(textDetaliu(factura.getMetodaPlata()));
+        String metodaPlata = metodaPlataDetaliu(factura.getMetodaPlata());
+        metodaPlataLabel.setText(metodaPlata);
+        seteazaVizibilitate(plataBonBox, !metodaPlata.equals("—"));
 
         comandaLabel.setText("—");
         if (factura.getComandaId() != null) {
@@ -288,6 +308,26 @@ public class InterfataFacturiController {
     }
 
     // Formatarea valorilor pentru afișare.
+    private String metodaPlataDetaliu(String cod) {
+        if (cod == null) {
+            return "—";
+        }
+        switch (cod) {
+            case "10":
+                return "Cash";
+            case "48":
+                return "Card";
+            case "30":
+                return "Transfer bancar";
+            case "42":
+                return "Plată în cont";
+            case "68":
+                return "Online";
+            default:
+                return "—";
+        }
+    }
+
     private String textDetaliu(String valoare) {
         if (valoare == null || valoare.isBlank()) {
             return "—";

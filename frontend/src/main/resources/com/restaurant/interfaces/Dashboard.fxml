@@ -61,7 +61,7 @@
                         <SVGPath content="M 5 3 L 19 3 L 19 22 L 16 20 L 12 22 L 8 20 L 5 22 Z M 8 8 L 16 8 M 8 12 L 16 12 M 8 16 L 13 16" styleClass="dashboard-nav-icon" />
                     </graphic>
                 </Button>
-                <Button fx:id="btnRapoarte" maxHeight="Infinity" maxWidth="Infinity" styleClass="dashboard-nav-button" text="Raport" VBox.vgrow="ALWAYS">
+                <Button fx:id="btnRapoarte" maxHeight="Infinity" maxWidth="Infinity" onAction="#goToRapoarte" styleClass="dashboard-nav-button" text="Raport" VBox.vgrow="ALWAYS">
                     <graphic>
                         <SVGPath content="M 4 21 L 4 13 L 8 13 L 8 21 Z M 10 21 L 10 8 L 14 8 L 14 21 Z M 16 21 L 16 3 L 20 3 L 20 21 Z" styleClass="dashboard-nav-icon" />
                     </graphic>
