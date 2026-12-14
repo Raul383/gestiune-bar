@@ -1,6 +1,6 @@
 package com.restaurant.model;
 
-public class Rectangle implements Shape{
+public class Rectangle extends Shape{
     private Point corner1;
     private Point corner2;
 

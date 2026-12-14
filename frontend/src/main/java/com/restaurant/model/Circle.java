@@ -1,7 +1,7 @@
 package com.restaurant.model;
     // clasa Circle pentru obstacole si mese
 	// scris 18 Nov Big 26
-public class Circle implements Shape {
+public class Circle extends Shape {
     private Point centru;
     private double raza;
     

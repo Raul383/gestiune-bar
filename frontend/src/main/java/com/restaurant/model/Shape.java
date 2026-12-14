@@ -2,23 +2,32 @@ package com.restaurant.model;
 
 // clasa Circle pentru obstacole si mese
 // scris 18 Nov Big 26
-public interface Shape {
+// modificat in data de 13 Dec Big 26
+// am schimbat din interfata in clasa abstracta
+public abstract class Shape {
+    private Long id;
+    public Long getId() {
+        return id;
+    }
+    public void setId(Long id) {
+        this.id = id;
+    }
     // scris 18 Nov Big 26
-    boolean seSuprapune(Shape alta);
+    public abstract boolean seSuprapune(Shape alta);
     // scris 18 Nov Big 26
-    boolean esteInInterior(double lungime, double latime); 
+    public abstract boolean esteInInterior(double lungime, double latime); 
     // scris 19 Nov Big 26
-    boolean continePunct(double x, double y);
+    public abstract boolean continePunct(double x, double y);
     // scris 28 Nov Big 26
-    Shape copy();
+    public abstract Shape copy();
     // scris 28 Nov Big 26
-    void muta(double dx, double dy);
+    public abstract void muta(double dx, double dy);
     // scris 28 Nov Big 26 
-    void actualizeazaGeometrie(Shape altaForma);
+    public abstract void actualizeazaGeometrie(Shape altaForma);
 
     // metoda ce verifica daca un punct e in interiorul formei noastre
     // scris 19 nov Big 26
-    public default boolean continePunct(Point point)
+    public boolean continePunct(Point point)
     {
         if (point == null) 
             return false;

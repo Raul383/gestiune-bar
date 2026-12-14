@@ -3,14 +3,17 @@ package com.restaurant.controller;
 import com.restaurant.constants.ConstantsMese;
 
 import javafx.application.Platform;
+import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 
 import java.io.IOException;
+import java.util.List;
 import java.util.Map;
 
 import com.restaurant.App;
 import com.restaurant.api.InterfataMeseApi;
+import com.restaurant.api.MeseApi;
 import com.restaurant.constants.ConstantsMese;
 import com.restaurant.model.HartaRestaurant;
 import com.restaurant.renderer.RestaurantRenderer;
@@ -22,6 +25,7 @@ import com.restaurant.utils.ToggleUtils;
 
 import com.restaurant.api.ApiComandaTest;
 import com.restaurant.controller.ComenziController;
+import com.restaurant.controller.MeseController;
 
 import com.restaurant.model.Point;
 import com.restaurant.model.Shape;
@@ -98,7 +102,9 @@ public class InterfataMeseController implements ConstantsMese {
     private final ToggleGroup shapeGroup = new ToggleGroup();
     private final ToggleGroup tipGroup = new ToggleGroup();
 
-    private final InterfataMeseApi api = new InterfataMeseApi();
+    private final InterfataMeseApi interfataApi = new InterfataMeseApi();
+    private final MeseApi meseApi = new MeseApi();
+    private final MeseController meseController = new MeseController();
     private HartaRestaurant hartaRestaurant;
     private RestaurantTransform  restaurantTransform;
     private Shape elementSelectat;
@@ -112,7 +118,7 @@ public class InterfataMeseController implements ConstantsMese {
     @FXML
     public void initialize() {
 
-        hartaRestaurant = api.loadRestaurant();
+        hartaRestaurant = interfataApi.loadRestaurant();
 
 
         CanvasUtils.bindSizeToPane(restaurantCanvas, canvasPane, this::redrawRestaurant);
@@ -222,7 +228,9 @@ public class InterfataMeseController implements ConstantsMese {
         SliderUtils.bindValueToLabel(sliderLatime, labelLatime, "%.2f m");
 
         infoLabel.setText("Mod: Select. Alege o formă din canvas.");
+        incarcaMeseDinApi();
     }
+    
 
     @FXML
     private void backToDashboard() throws IOException {
@@ -417,5 +425,45 @@ public class InterfataMeseController implements ConstantsMese {
             e.printStackTrace();
         }
     }
+
+
+    private void incarcaMeseDinApi() {
+
+        Task<List<MeseApi.MasaDto>> task = new Task<>() {
+            @Override
+            protected List<MeseApi.MasaDto> call() throws Exception {
+                System.out.println(">>> Se execută GET /api/mese");
+                return meseApi.getMese();
+            }
+        };
+
+        task.setOnSucceeded(event -> {
+            System.out.println(">>> Răspuns primit de la API: " + task.getValue().size() + " mese.");
+            int numarMese = meseController.incarcaMese(
+                    task.getValue(),
+                    hartaRestaurant
+            );
+
+            infoLabel.setText(
+                    "Au fost încărcate " + numarMese + " mese."
+            );
+
+            redrawRestaurant();
+        });
+
+        task.setOnFailed(event -> {
+            infoLabel.setText("Eroare la încărcarea meselor.");
+
+            Throwable eroare = task.getException();
+            if (eroare != null) {
+                eroare.printStackTrace();
+            }
+        });
+
+        Thread thread = new Thread(task);
+        thread.setDaemon(true);
+        thread.start();
+    }
+
 
 }
