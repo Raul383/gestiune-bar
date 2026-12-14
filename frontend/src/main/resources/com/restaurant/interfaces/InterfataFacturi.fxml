@@ -94,7 +94,7 @@
                                     <PropertyValueFactory property="comandaId"/>
                                 </cellValueFactory>
                             </TableColumn>
-                            <TableColumn text="Metodă plată" minWidth="100" prefWidth="140">
+                            <TableColumn fx:id="metodaPlataColumn" text="Metodă plată" minWidth="100" prefWidth="140">
                                 <cellValueFactory>
                                     <PropertyValueFactory property="metodaPlata"/>
                                 </cellValueFactory>
@@ -188,7 +188,7 @@
                                         <Label fx:id="totalPlataLabel"/>
                                         <Label text="lei" styleClass="bon-moneda"/>
                                     </HBox>
-                                    <HBox spacing="16" styleClass="bon-plata">
+                                    <HBox fx:id="plataBonBox" spacing="16" styleClass="bon-plata">
                                         <Label text="Plată" styleClass="bon-text-secundar"/>
                                         <Region HBox.hgrow="ALWAYS"/>
                                         <Label fx:id="metodaPlataLabel"/>
