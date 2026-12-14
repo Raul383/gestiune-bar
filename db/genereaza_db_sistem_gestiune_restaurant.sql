@@ -19,10 +19,12 @@ CREATE TABLE Mese (
     nume            VARCHAR(50) NOT NULL,          -- "A", "B", "C", "Terasă 1" etc.
 
     -- Geometrie (pentru desenarea pe hartă)
-    latime          DECIMAL(6,2) NOT NULL,          -- în unități de hartă (px sau cm)
-    lungime         DECIMAL(6,2) NOT NULL,          -- dreptunghiular: lățime x lungime
+    latime          DECIMAL(6,2) ,          -- în unități de hartă (px sau cm)
+    lungime         DECIMAL(6,2) ,          -- dreptunghiular: lățime x lungime
+    raza			DECIMAL(6,2) ,					-- raza daca e cerc
     coord_x         DECIMAL(8,2) NOT NULL DEFAULT 0.00,
     coord_y         DECIMAL(8,2) NOT NULL DEFAULT 0.00,
+    forma 			VARCHAR(20) NOT NULL DEFAULT 'DREPTUNGHI',
 
     -- Stare operațională
     ocupata         TINYINT(1) NOT NULL DEFAULT 0,  -- 0 = liberă, 1 = ocupată
@@ -169,7 +171,7 @@ CREATE TABLE Facturi(
 	vanzator_denumire   VARCHAR(255)	NOT NULL,
 	vanzator_adresa     TEXT			NOT NULL,
 	cumparator_denumire VARCHAR(255) 	NOT NULL DEFAULT "Client Restaurant",
-	cumparator_adresa   TEXT			NOT NULL,
+	cumparator_adresa   TEXT			,
 	total_fara_tva      DECIMAL(15,2) 	NOT NULL DEFAULT 0.00,
 	total_tva           DECIMAL(15,2) 	NOT NULL DEFAULT 0.00,
 	total_plata         DECIMAL(15,2) 	NOT NULL DEFAULT 0.00,
@@ -238,6 +240,5 @@ CREATE TABLE Risipa (
                               ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
     FOREIGN KEY (inventar_id) REFERENCES Inventar(id) ON DELETE RESTRICT,
-    UNIQUE KEY uk_risipa (inventar_id, data_risipa),
     KEY idx_risipa_data (data_risipa)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
