@@ -17,6 +17,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -41,6 +42,9 @@ public class ComenziController {
     @FXML
     private HBox containerFacturi;
 
+    @FXML
+    private ToggleButton toggleSplit;
+
     private final DragAndDropHandler dragAndDropHandler =
             new DragAndDropHandler();
 
@@ -50,12 +54,6 @@ public class ComenziController {
 
     @FXML
     public void initialize() {
-
-        System.out.println("Java runtime: " +
-        System.getProperty("java.version"));
-
-        System.out.println("Java home: " +
-        System.getProperty("java.home"));
 
         listaComanda.setCellFactory(
                 list -> new ProdusListCell()
@@ -68,9 +66,13 @@ public class ComenziController {
                 labelTotalComanda
         );
 
-        listaComanda.setMinWidth(1);
-        listaComanda.setMinHeight(1);
+        dragAndDropHandler.setToggleSplit(toggleSplit);
 
+        toggleSplit.setOnAction(event -> {
+            System.out.println("Split activat: " + esteSplitActivat());
+        });
+
+    /* 
         Platform.runLater(() -> {
             afiseazaDimensiuni("DUPA PRIMUL PULSE");
 
@@ -79,19 +81,19 @@ public class ComenziController {
             .getScene()
             .getRoot();
 
-    System.out.println("\n========== TOP ==========");
-    verificaNoduriZero((javafx.scene.Parent) root.getTop());
+        System.out.println("\n========== TOP ==========");
+        verificaNoduriZero((javafx.scene.Parent) root.getTop());
 
-    System.out.println("\n========== CENTER ==========");
-    verificaNoduriZero((javafx.scene.Parent) root.getCenter());
-
+        System.out.println("\n========== CENTER ==========");
+        verificaNoduriZero((javafx.scene.Parent) root.getCenter());
+            
             Platform.runLater(() -> {
                 afiseazaDimensiuni("DUPA AL DOILEA PULSE");
             });
         });
 
         Platform.runLater(() -> afiseazaDimensiuni("COMENZI - INITIALIZARE"));
-
+        */
         // Creăm prima factură
         adaugaFactura();
     }
@@ -105,17 +107,16 @@ public class ComenziController {
             String nume = (String) produs.get("produs");
 
             Object valoarePret = produs.get("pret");
+            Object valoareCantitate = produs.get("cantitate");
 
             BigDecimal pret;
+            BigDecimal cantitate;
 
-            if (valoarePret instanceof BigDecimal) {
-                pret = (BigDecimal) valoarePret;
-            } else {
-                pret = new BigDecimal(valoarePret.toString());
-            }
+            pret = convertesteLaBigDecimal(valoarePret);
+            cantitate = convertesteLaBigDecimal(valoareCantitate);
 
             listaComanda.getItems().add(
-                    new ProdusComanda(nume, pret)
+                    new ProdusComanda(nume, pret, cantitate)
             );
         }
     }
@@ -137,8 +138,7 @@ public class ComenziController {
         factura.setMaxHeight(Double.MAX_VALUE);
 
         // Titlu
-        Label titluFactura =
-                new Label("Factura " + numarFacturi);
+        Label titluFactura = new Label("Factura " + numarFacturi);
 
         // Buton ștergere
         Button btnSterge = new Button("−");
@@ -159,6 +159,8 @@ public class ComenziController {
         // Lista produselor
         ListView<ProdusComanda> listaFactura =
                 new ListView<>(produseFactura);
+
+        listaFactura.getStyleClass().add("comenzi-lista");
 
         listaFactura.setCellFactory(
                 list -> new ProdusListCell()
@@ -187,8 +189,37 @@ public class ComenziController {
             VBox factura,
             ObservableList<ProdusComanda> produseFactura) {
 
-        // Returnăm produsele în lista comenzii
-        listaComanda.getItems().addAll(produseFactura);
+        // Returnăm produsele în lista comenzii, cu grupare după ID
+        for (ProdusComanda produs : produseFactura) {
+
+            ProdusComanda produsExistent = null;
+
+            for (ProdusComanda produsComanda : listaComanda.getItems()) {
+                if (produsComanda.getId().equals(produs.getId())) {
+                    produsExistent = produsComanda;
+                    break;
+                }
+            }
+
+            if (produsExistent != null) {
+
+                BigDecimal cantitateNoua =
+                        produsExistent.getCantitate().add(produs.getCantitate());
+
+                ProdusComanda produsActualizat = new ProdusComanda(
+                        produsExistent.getId(),
+                        produsExistent.getNume(),
+                        produsExistent.getPretUnitar(),
+                        cantitateNoua
+                );
+
+                int index = listaComanda.getItems().indexOf(produsExistent);
+                listaComanda.getItems().set(index, produsActualizat);
+
+            } else {
+                listaComanda.getItems().add(produs);
+            }
+        }
 
         // Golim factura
         produseFactura.clear();
@@ -222,7 +253,7 @@ public class ComenziController {
         actualizeaza.run();
     }
 
-
+/* 
     private void verificaNoduriZero(javafx.scene.Parent parinte) {
 
         for (javafx.scene.Node nod : parinte.getChildrenUnmodifiable()) {
@@ -247,7 +278,7 @@ public class ComenziController {
             }
         }
     }
-
+*/
 
     public void setScenaMese(Scene scenaMese) {
         this.scenaMese = scenaMese;
@@ -281,21 +312,45 @@ public class ComenziController {
     }
 
 
-private void afiseazaDimensiuni(String moment) {
-    System.out.println("\n===== " + moment + " =====");
+    private void afiseazaDimensiuni(String moment) {
+        System.out.println("\n===== " + moment + " =====");
 
-    System.out.println("Scene: " + listaComanda.getScene().getWidth()
-            + " x " + listaComanda.getScene().getHeight());
+        System.out.println("Scene: " + listaComanda.getScene().getWidth()
+                + " x " + listaComanda.getScene().getHeight());
 
-    System.out.println("Root: " + listaComanda.getScene()
-            .getRoot().getBoundsInLocal());
+        System.out.println("Root: " + listaComanda.getScene()
+                .getRoot().getBoundsInLocal());
 
-    System.out.println("Lista comanda: " + listaComanda.getWidth()
-            + " x " + listaComanda.getHeight());
+        System.out.println("Lista comanda: " + listaComanda.getWidth()
+                + " x " + listaComanda.getHeight());
 
-    System.out.println("Container facturi: "
-            + containerFacturi.getWidth()
-            + " x " + containerFacturi.getHeight());
-}
+        System.out.println("Container facturi: "
+                + containerFacturi.getWidth()
+                + " x " + containerFacturi.getHeight());
+    }
+
+    // metoda scrisa in 12 DEC BIG 26
+    private BigDecimal convertesteLaBigDecimal(Object valoare) {
+        BigDecimal rezultat;
+        rezultat = BigDecimal.ZERO;
+
+
+        try{
+            if (valoare instanceof BigDecimal) {
+                rezultat = (BigDecimal) valoare;
+            } else {
+                rezultat = new BigDecimal(valoare.toString());
+            }
+        }catch (NumberFormatException | NullPointerException e) {
+            System.err.println("Eroare la conversia valorii în BigDecimal: " + valoare);
+            e.printStackTrace();
+        }
+
+        return rezultat;
+    }
+
+    private boolean esteSplitActivat() {
+        return toggleSplit.isSelected();
+    }
 
 }

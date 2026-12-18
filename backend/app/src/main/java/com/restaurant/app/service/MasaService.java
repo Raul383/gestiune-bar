@@ -19,6 +19,21 @@ public class MasaService {
 
     @Transactional(readOnly = true)
     public List<Masa> getMeseActive() {
-        return masaRepository.findByDeletedFalse();
-    }
+    	    System.out.println("Se executa interogarea pentru mesele active...");
+
+    	    List<Masa> mese = masaRepository.findByDeletedFalse();
+
+    	    System.out.println("Numar de mese returnate: " + mese.size());
+
+    	    for (Masa masa : mese) {
+    	        System.out.println(
+    	                "ID: " + masa.getId()
+    	                + " | Nume: " + masa.getNume()
+    	                + " | Deleted: " + masa.getDeleted()
+    	        );
+    	    }
+
+    	    return mese;
+    	}
+    
 }

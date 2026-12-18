@@ -1,5 +1,7 @@
 package com.restaurant.renderer.comanda;
 
+import java.math.RoundingMode;
+
 import com.restaurant.model.comanda.ProdusComanda;
 
 import javafx.scene.control.Label;
@@ -11,6 +13,7 @@ import javafx.scene.layout.Region;
 public class ProdusListCell extends ListCell<ProdusComanda> {
 
     private final Label labelNume = new Label();
+    private final Label labelCantitate = new Label();
     private final Label labelPret = new Label();
 
     private final Region spacer = new Region();
@@ -18,7 +21,13 @@ public class ProdusListCell extends ListCell<ProdusComanda> {
 
     public ProdusListCell() {
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        container.getChildren().addAll(labelNume, spacer, labelPret);
+        
+        container.getChildren().addAll(
+                labelNume,
+                labelCantitate,
+                spacer,
+                labelPret
+        );
         container.setStyle("-fx-padding: 8;");
     }
 
@@ -31,7 +40,16 @@ public class ProdusListCell extends ListCell<ProdusComanda> {
             setText(null);
         } else {
             labelNume.setText(produs.getNume());
-            labelPret.setText(produs.getPret().toPlainString() + " lei");
+            
+            labelCantitate.setText(
+                    "x " + produs.getCantitate().stripTrailingZeros().toPlainString()
+            );
+
+            labelPret.setText(
+                    produs.getPretUnitar()
+                            .setScale(2, RoundingMode.HALF_UP)
+                            .toPlainString() + " lei"
+            );
 
             setGraphic(container);
         }

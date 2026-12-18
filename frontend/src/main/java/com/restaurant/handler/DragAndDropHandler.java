@@ -4,6 +4,7 @@ import com.restaurant.model.comanda.ProdusComanda;
 
 import javafx.collections.ObservableList;
 import javafx.scene.control.ListView;
+import javafx.scene.control.ToggleButton;
 import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
@@ -13,14 +14,30 @@ import java.util.Map;
 
 public class DragAndDropHandler {
 
+    private ToggleButton toggleSplit;
+
     private final Map<ListView<ProdusComanda>,
             ObservableList<ProdusComanda>> liste = new LinkedHashMap<>();
+
+    private final MutareProdusStrategy mutareCompleta =
+            new MutareCompletaStrategy();
+
+    private final MutareProdusStrategy mutarePartiala =
+            new MutarePartialaStrategy();
 
     public void configureazaLista(ListView<ProdusComanda> lista) {
 
         liste.put(lista, lista.getItems());
 
+        configureazaDragDetected(lista);
+        configureazaDragOver(lista);
+        configureazaDragDropped(lista);
+    }
+
+    private void configureazaDragDetected(ListView<ProdusComanda> lista) {
+
         lista.setOnDragDetected(event -> {
+
             ProdusComanda produs =
                     lista.getSelectionModel().getSelectedItem();
 
@@ -38,37 +55,51 @@ public class DragAndDropHandler {
 
             event.consume();
         });
+    }
+
+    private void configureazaDragOver(ListView<ProdusComanda> lista) {
 
         lista.setOnDragOver(event -> {
+
             Dragboard dragboard = event.getDragboard();
 
             if (dragboard.hasString()
-                    && gasesteSursa(dragboard.getString()) != null
-                    && !contineProdus(lista, dragboard.getString())) {
+                    && gasesteSursa(dragboard.getString()) != null) {
 
                 event.acceptTransferModes(TransferMode.MOVE);
             }
 
             event.consume();
         });
+    }
+
+    private void configureazaDragDropped(ListView<ProdusComanda> lista) {
 
         lista.setOnDragDropped(event -> {
+
             Dragboard dragboard = event.getDragboard();
             boolean succes = false;
 
             if (dragboard.hasString()) {
+
                 String idProdus = dragboard.getString();
 
                 ListView<ProdusComanda> sursa =
                         gasesteSursa(idProdus);
 
                 if (sursa != null && sursa != lista) {
-                    ProdusComanda produs =
-                            gasesteProdus(sursa, idProdus);
+
+                    ProdusComanda produs = gasesteProdus(sursa, idProdus);
 
                     if (produs != null) {
-                        sursa.getItems().remove(produs);
-                        lista.getItems().add(produs);
+
+                        MutareProdusStrategy strategie =
+                                toggleSplit != null && toggleSplit.isSelected()
+                                        ? mutarePartiala
+                                        : mutareCompleta;
+
+                        strategie.muta(sursa, lista, produs);
+
                         succes = true;
                     }
                 }
@@ -80,7 +111,9 @@ public class DragAndDropHandler {
     }
 
     private ListView<ProdusComanda> gasesteSursa(String idProdus) {
+
         for (ListView<ProdusComanda> lista : liste.keySet()) {
+
             if (contineProdus(lista, idProdus)) {
                 return lista;
             }
@@ -94,6 +127,7 @@ public class DragAndDropHandler {
             String idProdus) {
 
         for (ProdusComanda produs : lista.getItems()) {
+
             if (produs.getId().equals(idProdus)) {
                 return produs;
             }
@@ -107,5 +141,9 @@ public class DragAndDropHandler {
             String idProdus) {
 
         return gasesteProdus(lista, idProdus) != null;
+    }
+
+    public void setToggleSplit(ToggleButton toggleSplit) {
+        this.toggleSplit = toggleSplit;
     }
 }
