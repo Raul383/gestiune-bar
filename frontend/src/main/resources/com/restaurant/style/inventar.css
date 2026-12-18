@@ -1,22 +1,286 @@
+.inventar-root {
+    -fx-background-color: #faf6f1;
+    -fx-text-fill: #352a24;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 16px;
+}
+
+/* Antet */
+.inventar-antet {
+    -fx-padding: 16 28;
+    -fx-background-color: #b78f70;
+    -fx-border-color: transparent transparent #a57c5e transparent;
+}
+
+.inventar-eticheta {
+    -fx-padding: 6 12;
+    -fx-background-color: #e7cdb5;
+    -fx-background-radius: 6;
+    -fx-text-fill: #5b3d2a;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+}
+
+/* Conținut principal */
+.inventar-content {
+    -fx-padding: 20 28;
+}
+
+.inventar-title {
+    -fx-font-size: 30px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #3d2c22;
+}
+
+.inventar-indiciu {
+    -fx-font-size: 12px;
+    -fx-text-fill: #8a7b70;
+}
+
+.inventar-subtitlu {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #513b2e;
+}
+
+/* Carduri (Filtre + Tabel) */
+.inventar-filtre,
+.inventar-tabel-card {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 12;
+    -fx-border-color: #e6ddd4;
+    -fx-border-radius: 12;
+}
+
+.inventar-filtre {
+    -fx-padding: 14 16;
+}
+
+.inventar-camp {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #513b2e;
+    -fx-padding: 0 0 2 0;
+}
+
+/* Câmpuri de filtrare */
+.inventar-root .text-field {
+    -fx-pref-height: 38;
+    -fx-padding: 8 10;
+    -fx-background-color: #fdfbf8;
+    -fx-background-radius: 6;
+    -fx-border-color: #ded4ca;
+    -fx-border-radius: 6;
+    -fx-prompt-text-fill: #a29387;
+    -fx-text-fill: #3d2c22;
+}
+
+.inventar-root .text-field:focused {
+    -fx-border-color: #a57453;
+}
+
+.inventar-root .check-box {
+    -fx-text-fill: #513b2e;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.inventar-root .check-box .box {
+    -fx-background-color: #fdfbf8;
+    -fx-border-color: #cbbba9;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+}
+
+.inventar-root .check-box:selected .box {
+    -fx-background-color: #925e43;
+    -fx-border-color: #925e43;
+}
+
+.inventar-root .check-box:selected .mark {
+    -fx-background-color: #ffffff;
+}
+
+/* Butoane */
+.inventar-root .secondary-button,
+.inventar-buton-primar,
 .inventar-buton-pericol {
     -fx-padding: 10 16;
     -fx-font-size: 12px;
     -fx-font-weight: bold;
-    -fx-background-color: #fff5f4;
-    -fx-border-color: #e4b5b0;
-    -fx-text-fill: #a13429;
     -fx-background-radius: 7;
     -fx-border-radius: 7;
     -fx-cursor: hand;
+}
+
+.inventar-root .secondary-button {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #ddd0c4;
+    -fx-text-fill: #79513a;
+}
+
+.inventar-root .secondary-button:hover {
+    -fx-background-color: #f5ece3;
+}
+
+.inventar-antet .secondary-button {
+    -fx-background-color: #fff5eb;
+    -fx-border-color: #ddbea4;
+    -fx-text-fill: #65432d;
+}
+
+.inventar-antet .secondary-button:hover {
+    -fx-background-color: #f4e3d3;
+}
+
+.inventar-buton-primar {
+    -fx-background-color: #925e43;
+    -fx-border-color: #925e43;
+    -fx-text-fill: #ffffff;
+}
+
+.inventar-buton-primar:hover {
+    -fx-background-color: #784b33;
+}
+
+.inventar-buton-pericol {
+    -fx-background-color: #fff5f4;
+    -fx-border-color: #e4b5b0;
+    -fx-text-fill: #a13429;
 }
 
 .inventar-buton-pericol:hover {
     -fx-background-color: #fde4e1;
 }
 
+.inventar-root .secondary-button:focused,
+.inventar-buton-primar:focused,
+.inventar-buton-pericol:focused {
+    -fx-border-color: #c28d64;
+}
+
+/* Antet tabel și badge valoare totală */
+.inventar-tabel-antet {
+    -fx-padding: 16 20;
+}
+
+.inventar-total-valoare {
+    -fx-padding: 7 12;
+    -fx-background-color: #efe3d5;
+    -fx-background-radius: 7;
+    -fx-text-fill: #513b2e;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+/* Tabel inventar */
+.inventar-tabel {
+    -fx-background-color: #ffffff;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-border-color: #eee5dd transparent #eee5dd transparent;
+    -fx-table-cell-border-color: transparent;
+    -fx-fixed-cell-size: 48;
+    -fx-accent: #925e43;
+    -fx-selection-bar: #eddbca;
+    -fx-selection-bar-non-focused: #eddbca;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-cell-focus-inner-border: transparent;
+}
+
+.inventar-tabel .column-header-background,
+.inventar-tabel .column-header,
+.inventar-tabel .filler {
+    -fx-background-color: #f7f2ec;
+}
+
+.inventar-tabel .column-header {
+    -fx-pref-height: 42;
+    -fx-border-width: 0;
+}
+
+.inventar-tabel .column-header .label {
+    -fx-alignment: center;
+    -fx-padding: 0 10;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #806955;
+}
+
+.inventar-tabel .table-row-cell {
+    -fx-background-color: #ffffff;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent transparent #f2ece6 transparent;
+}
+
+.inventar-tabel .table-row-cell:odd {
+    -fx-background-color: #fdfbf8;
+}
+
+.inventar-tabel .table-row-cell:filled:hover {
+    -fx-background-color: #f8eee4;
+    -fx-cursor: hand;
+}
+
+.inventar-tabel .table-row-cell:filled:selected {
+    -fx-background-color: #eddbca;
+}
+
+/* Evidențiere rânduri sub stocul minim */
+.inventar-tabel .table-row-cell.stoc-critic {
+    -fx-background-color: #fdf0ee;
+}
+
+.inventar-tabel .table-row-cell.stoc-critic:filled:hover {
+    -fx-background-color: #fae1dd;
+}
+
+.inventar-tabel .table-row-cell.stoc-critic:filled:selected {
+    -fx-background-color: #f3cbc5;
+}
+
+.inventar-tabel .table-row-cell.stoc-critic .table-cell {
+    -fx-text-fill: #8f2d22;
+    -fx-font-weight: bold;
+}
+
+.inventar-tabel .table-cell {
+    -fx-alignment: center;
+    -fx-padding: 0 10;
+    -fx-font-size: 15px;
+    -fx-text-fill: #4a3b30;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-table-cell-border-color: transparent;
+}
+
+.inventar-tabel .inventar-coloana-total {
+    -fx-font-weight: bold;
+}
+
+.inventar-status {
+    -fx-padding: 10 20;
+    -fx-font-size: 12px;
+    -fx-text-fill: #8a7b70;
+}
+
+/* Dialoguri (Adăugare / Editare / Aprovizionare / Confirmare) */
 .inventar-dialog {
     -fx-background-color: #faf6f1;
     -fx-font-family: "Segoe UI";
+}
+
+.inventar-dialog .header-panel {
+    -fx-background-color: #f3eae1;
+    -fx-border-color: transparent transparent #e2d5c8 transparent;
+}
+
+.inventar-dialog .header-panel .label {
+    -fx-text-fill: #3d2c22;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
 }
 
 .inventar-dialog .label {
@@ -38,4 +302,30 @@
 .inventar-dialog .text-field:focused,
 .inventar-dialog .combo-box:focused {
     -fx-border-color: #925e43;
+}
+
+.inventar-dialog .button {
+    -fx-padding: 8 16;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-color: #ffffff;
+    -fx-border-color: #ddd0c4;
+    -fx-text-fill: #79513a;
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+    -fx-cursor: hand;
+}
+
+.inventar-dialog .button:hover {
+    -fx-background-color: #f5ece3;
+}
+
+.inventar-dialog .button:default {
+    -fx-background-color: #925e43;
+    -fx-border-color: #925e43;
+    -fx-text-fill: #ffffff;
+}
+
+.inventar-dialog .button:default:hover {
+    -fx-background-color: #784b33;
 }
