@@ -40,4 +40,11 @@ public class ComandaController {
         }
     }
 
+    @GetMapping("/masa/{masaId}")
+    public ComandaResponse getComandaActivaByMasaId(
+            @PathVariable Long masaId) {
+
+        return comandaService.getComandaActivaByMasaId(masaId);
+    }
+
 }

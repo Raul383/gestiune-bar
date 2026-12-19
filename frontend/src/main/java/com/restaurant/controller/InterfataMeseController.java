@@ -24,11 +24,13 @@ import com.restaurant.utils.SliderUtils;
 import com.restaurant.utils.ToggleUtils;
 
 import com.restaurant.api.ApiComandaTest;
+import com.restaurant.api.ComandaApi;
 import com.restaurant.controller.ComenziController;
 import com.restaurant.controller.MeseController;
-
+import com.restaurant.dto.ComandaDto;
 import com.restaurant.model.Point;
 import com.restaurant.model.Shape;
+import com.restaurant.model.comanda.Comanda;
 import com.restaurant.model.Circle;
 import com.restaurant.model.Rectangle;
 import com.restaurant.handler.ButtonHandler;
@@ -339,10 +341,31 @@ public class InterfataMeseController implements ConstantsMese {
     @FXML
     private void verificaComanda() {
         try {
-            // Obținem produsele de la API-ul de test
-            var produse = ApiComandaTest.getProduse();
-            //var produse = new java.util.ArrayList<Map<String, Object>>();
+            // 1. Verificăm dacă există un element selectat
+            if (elementSelectat == null) {
+                System.out.println("Nu este selectat niciun element.");
+                return;
+            }
 
+            if (elementSelectat.getId() == null) {
+                System.out.println("Elementul selectat nu are ID.");
+                return;
+            }
+
+            // 2. Obținem comanda activă pentru masa selectată
+            ComandaApi comandaApi = new ComandaApi();
+
+            ComandaDto comandaDto =
+                    comandaApi.getComandaActiva(elementSelectat.getId());
+
+            if (comandaDto == null) {
+                System.out.println("Masa nu are o comandă activă.");
+                return;
+            }
+
+            Comanda comanda = comandaDto.toModel();
+
+            // 3. Obținem scena actuală
             Scene scenaMese = btnVerificaComanda.getScene();
 
             System.out.println("\n========== DESCHIDERE COMENZI ==========");
@@ -356,52 +379,54 @@ public class InterfataMeseController implements ConstantsMese {
             System.out.println("CanvasPane: "
                     + canvasPane.getWidth() + " x "
                     + canvasPane.getHeight());
-            // Încărcăm interfața comenzilor
+
+            // 4. Încărcăm interfața comenzilor
             FXMLLoader loader = new FXMLLoader(
-                getClass().getResource("/com/restaurant/interfaces/comenzi.fxml")
+                getClass().getResource(
+                    "/com/restaurant/interfaces/comenzi.fxml"
+                )
             );
 
             Parent root = loader.load();
 
-            // PRINT 1: imediat după încărcarea FXML
             System.out.println("\n=== ROOT DUPĂ LOADER.LOAD() ===");
             System.out.println("Bounds: " + root.getBoundsInLocal());
             System.out.println("Layout: " + root.getLayoutBounds());
 
-            // Obținem controller-ul interfeței comenzilor
+            // 5. Obținem controller-ul interfeței comenzilor
             ComenziController controller = loader.getController();
 
-            // Transmitem produsele
-            controller.incarcaProduse(produse);
+            // 6. Transmitem comanda primită de la backend
+            controller.incarcaComanda(comanda);
 
-                        // Transmitem scena la care trebuie să revenim
+            // Transmitem scena la care trebuie să revenim
             controller.setScenaMese(scenaMese);
 
             Stage stage = (Stage) scenaMese.getWindow();
 
-            // Deschidem comenzile la aceleași dimensiuni
-
-                    // Creăm scena nouă
+            // 7. Creăm scena nouă la aceleași dimensiuni
             Scene scenaComenzi = new Scene(
                 root,
                 scenaMese.getWidth(),
                 scenaMese.getHeight()
             );
 
-                    // PRINT 2: după crearea scenei, înainte de atașare
             System.out.println("\n=== SCENA COMENZI ÎNAINTE DE ATAȘARE ===");
             System.out.println("Scene: "
                     + scenaComenzi.getWidth() + " x "
                     + scenaComenzi.getHeight());
             System.out.println("Root: " + root.getBoundsInLocal());
 
+            // 8. Schimbăm scena
             stage.setScene(scenaComenzi);
 
             Platform.runLater(() -> {
                 System.out.println("\n=== ÎNAINTE DE APPLY CSS / LAYOUT ===");
                 System.out.println("Stage showing: " + stage.isShowing());
-                System.out.println("Scene atașată: " + (stage.getScene() == scenaComenzi));
-                System.out.println("Root atașat la scenă: " + (root.getScene() == scenaComenzi));
+                System.out.println("Scena atașată: "
+                        + (stage.getScene() == scenaComenzi));
+                System.out.println("Root atașat la scenă: "
+                        + (root.getScene() == scenaComenzi));
                 System.out.println("Root visible: " + root.isVisible());
 
                 root.applyCss();
@@ -412,7 +437,6 @@ public class InterfataMeseController implements ConstantsMese {
                 System.out.println("Root: " + root.getBoundsInLocal());
             });
 
-                    // PRINT 3: imediat după atașare
             System.out.println("\n=== DUPĂ STAGE.SETSCENE() ===");
             System.out.println("Stage: "
                     + stage.getWidth() + " x " + stage.getHeight());
@@ -421,7 +445,7 @@ public class InterfataMeseController implements ConstantsMese {
                     + scenaComenzi.getHeight());
             System.out.println("Root: " + root.getBoundsInLocal());
 
-        } catch (IOException e) {
+        } catch (IOException | InterruptedException e) {
             e.printStackTrace();
         }
     }

@@ -1,6 +1,7 @@
 package com.restaurant.controller;
 
 import com.restaurant.handler.DragAndDropHandler;
+import com.restaurant.model.comanda.Comanda;
 import com.restaurant.model.comanda.ProdusComanda;
 import com.restaurant.renderer.comanda.ProdusListCell;
 
@@ -72,29 +73,6 @@ public class ComenziController {
             System.out.println("Split activat: " + esteSplitActivat());
         });
 
-    /* 
-        Platform.runLater(() -> {
-            afiseazaDimensiuni("DUPA PRIMUL PULSE");
-
-
-    BorderPane root = (BorderPane) listaComanda
-            .getScene()
-            .getRoot();
-
-        System.out.println("\n========== TOP ==========");
-        verificaNoduriZero((javafx.scene.Parent) root.getTop());
-
-        System.out.println("\n========== CENTER ==========");
-        verificaNoduriZero((javafx.scene.Parent) root.getCenter());
-            
-            Platform.runLater(() -> {
-                afiseazaDimensiuni("DUPA AL DOILEA PULSE");
-            });
-        });
-
-        Platform.runLater(() -> afiseazaDimensiuni("COMENZI - INITIALIZARE"));
-        */
-        // Creăm prima factură
         adaugaFactura();
     }
 
@@ -119,6 +97,10 @@ public class ComenziController {
                     new ProdusComanda(nume, pret, cantitate)
             );
         }
+    }
+
+    public void incarcaComanda(Comanda comanda) {
+        listaComanda.getItems().setAll(comanda.getProduse());
     }
 
     @FXML
