@@ -1,5 +1,7 @@
 USE management_restaurant_db;
 
+DROP TABLE if EXISTS Ciorne_Factura_Linii;
+DROP TABLE if EXISTS Ciorne_Factura;
 DROP TABLE if EXISTS Risipa;
 DROP TABLE if EXISTS Raport_Consum;
 DROP TABLE if EXISTS Linii_Factura ;
@@ -11,4 +13,7 @@ DROP TABLE if EXISTS Inventar ;
 DROP TABLE if EXISTS Meniu ;
 DROP TABLE if EXISTS Mese  ;
 
+
 DROP DATABASE IF EXISTS management_restaurant_db;
+
+

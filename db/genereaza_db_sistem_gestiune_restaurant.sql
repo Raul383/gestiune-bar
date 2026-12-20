@@ -12,7 +12,7 @@ SET time_zone = '+00:00';
 -- 1. MESE 
 -- ============================================================
 
-CREATE TABLE Mese (
+CREATE TABLE IF NOT EXISTS Mese (
     id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 
     -- Identificare
@@ -47,7 +47,7 @@ CREATE TABLE Mese (
 -- 2. MENIU (nu depinde de nimic)
 -- ============================================================
 
-CREATE TABLE Meniu (
+CREATE TABLE IF NOT EXISTS Meniu (
     id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     denumire        VARCHAR(255) NOT NULL,
     descriere       TEXT NULL,
@@ -76,7 +76,7 @@ CREATE TABLE Meniu (
 -- 3. INVENTAR (nu depinde de nimic)
 -- ============================================================
 
-CREATE TABLE Inventar (
+CREATE TABLE IF NOT EXISTS Inventar (
     id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     denumire        VARCHAR(255) NOT NULL,
     unitate_masura  VARCHAR(20)  NOT NULL,
@@ -97,7 +97,7 @@ CREATE TABLE Inventar (
 -- 4. COMENZI (depinde de Mese)
 -- ============================================================
 
-CREATE TABLE Comenzi (
+CREATE TABLE IF NOT EXISTS Comenzi (
     id                  BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     masa_id             BIGINT UNSIGNED NULL,
     numar_comanda       VARCHAR(30) NOT NULL,
@@ -117,7 +117,7 @@ CREATE TABLE Comenzi (
 -- 5. COMANDA_LINII (depinde de Comenzi + Meniu)
 -- ============================================================
 
-CREATE TABLE Comanda_Linii (
+CREATE TABLE IF NOT EXISTS Comanda_Linii (
     id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     comanda_id      BIGINT UNSIGNED NOT NULL,
     meniu_id        BIGINT UNSIGNED NOT NULL,
@@ -137,7 +137,7 @@ CREATE TABLE Comanda_Linii (
 -- 6. RETETA (depinde de Meniu + Inventar)
 -- ============================================================
 
-CREATE TABLE Reteta (
+CREATE TABLE IF NOT EXISTS Reteta (
     id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     meniu_id        BIGINT UNSIGNED NOT NULL,
     inventar_id     BIGINT UNSIGNED NOT NULL,
@@ -157,7 +157,7 @@ CREATE TABLE Reteta (
 -- 7. FACTURI (depinde de Comenzi — dacă adaugi comanda_id)
 -- ============================================================
 
-CREATE TABLE Facturi(
+CREATE TABLE IF NOT EXISTS Facturi(
 	id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
 	comanda_id      BIGINT UNSIGNED NULL,
 	seria			CHAR(4) NOT NULL DEFAULT 'REST',
@@ -188,7 +188,7 @@ CREATE TABLE Facturi(
 -- 8. LINII_FACTURA (depinde de Facturi + Comenzi)
 -- ============================================================
 
-CREATE TABLE Linii_Factura (
+CREATE TABLE IF NOT EXISTS Linii_Factura (
     id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     id_comanda		BIGINT UNSIGNED NOT NULL,
     factura_id      BIGINT UNSIGNED NOT NULL,  -- se leagă prin id-ul din tabelul Facturi
@@ -213,7 +213,7 @@ CREATE TABLE Linii_Factura (
 -- 9. RAPORT_CONSUM
 -- ============================================================
 
-CREATE TABLE Raport_Consum (
+CREATE TABLE IF NOT EXISTS Raport_Consum (
     id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     inventar_id     BIGINT UNSIGNED NOT NULL,
     data_consum     DATE NOT NULL,                      -- ziua (fără oră)
@@ -228,7 +228,7 @@ CREATE TABLE Raport_Consum (
     KEY idx_raport_consum_data (data_consum)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE Risipa (
+CREATE TABLE IF NOT EXISTS Risipa (
     id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     inventar_id     BIGINT UNSIGNED NOT NULL,
     data_risipa     DATE NOT NULL,                      -- ziua (fără oră)
@@ -242,3 +242,59 @@ CREATE TABLE Risipa (
     FOREIGN KEY (inventar_id) REFERENCES Inventar(id) ON DELETE RESTRICT,
     KEY idx_risipa_data (data_risipa)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS Ciorne_Factura (
+    id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    comanda_id      BIGINT UNSIGNED NOT NULL,
+    numar_ciorna    INT NOT NULL,
+
+    created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    ON UPDATE CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (id),
+
+    UNIQUE KEY uk_ciorna_comanda_numar (comanda_id, numar_ciorna),
+    KEY idx_ciorne_comanda (comanda_id),
+
+    CONSTRAINT fk_ciorna_comanda
+        FOREIGN KEY (comanda_id)
+        REFERENCES Comenzi(id)
+        ON DELETE CASCADE
+
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS Ciorne_Factura_Linii (
+    id                  BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    ciorna_factura_id   BIGINT UNSIGNED NOT NULL,
+    comanda_linie_id    BIGINT UNSIGNED NOT NULL,
+
+    denumire_produs     VARCHAR(255) NOT NULL,
+    cantitate           DECIMAL(10,3) NOT NULL,
+
+    pret_unitar         DECIMAL(15,2) NOT NULL,
+    cota_tva            DECIMAL(5,2) NOT NULL,
+
+    PRIMARY KEY (id),
+
+    UNIQUE KEY uk_ciorna_comanda_linie
+        (ciorna_factura_id, comanda_linie_id),
+
+    KEY idx_ciorna_linii_ciorna (ciorna_factura_id),
+    KEY idx_ciorna_linii_comanda (comanda_linie_id),
+
+    CONSTRAINT fk_ciorna_linie_ciorna
+        FOREIGN KEY (ciorna_factura_id)
+        REFERENCES Ciorne_Factura(id)
+        ON DELETE CASCADE,
+
+    CONSTRAINT fk_ciorna_linie_comanda
+        FOREIGN KEY (comanda_linie_id)
+        REFERENCES Comanda_Linii(id)
+        ON DELETE RESTRICT,
+
+    CONSTRAINT chk_ciorna_linie_cantitate
+        CHECK (cantitate > 0)
+
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
