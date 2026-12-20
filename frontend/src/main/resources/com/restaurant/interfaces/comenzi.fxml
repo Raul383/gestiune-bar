@@ -26,6 +26,12 @@
             
             <Label text="Gestionare comenzi"
                     styleClass="comenzi-titlu"/>
+
+            <HBox HBox.hgrow="ALWAYS"/>
+
+            <Button text="Salvează facturile"
+                    onAction="#salveazaFacturi"
+                    styleClass="primary-button"/>
         </HBox>
     </top>
 

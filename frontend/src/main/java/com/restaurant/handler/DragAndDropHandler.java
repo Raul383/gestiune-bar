@@ -16,6 +16,8 @@ public class DragAndDropHandler {
 
     private ToggleButton toggleSplit;
 
+    private ListView<ProdusComanda> listaSursaCurenta;
+
     private final Map<ListView<ProdusComanda>,
             ObservableList<ProdusComanda>> liste = new LinkedHashMap<>();
 
@@ -45,6 +47,9 @@ public class DragAndDropHandler {
                 return;
             }
 
+            // Reținem lista reală din care începe tragerea
+            listaSursaCurenta = lista;
+
             Dragboard dragboard =
                     lista.startDragAndDrop(TransferMode.MOVE);
 
@@ -64,7 +69,8 @@ public class DragAndDropHandler {
             Dragboard dragboard = event.getDragboard();
 
             if (dragboard.hasString()
-                    && gasesteSursa(dragboard.getString()) != null) {
+                    && listaSursaCurenta != null
+                    && listaSursaCurenta != lista) {
 
                 event.acceptTransferModes(TransferMode.MOVE);
             }
@@ -72,7 +78,7 @@ public class DragAndDropHandler {
             event.consume();
         });
     }
-
+        
     private void configureazaDragDropped(ListView<ProdusComanda> lista) {
 
         lista.setOnDragDropped(event -> {
@@ -80,32 +86,32 @@ public class DragAndDropHandler {
             Dragboard dragboard = event.getDragboard();
             boolean succes = false;
 
-            if (dragboard.hasString()) {
+            if (dragboard.hasString()
+                    && listaSursaCurenta != null
+                    && listaSursaCurenta != lista) {
 
                 String idProdus = dragboard.getString();
 
-                ListView<ProdusComanda> sursa =
-                        gasesteSursa(idProdus);
+                ListView<ProdusComanda> sursa = listaSursaCurenta;
 
-                if (sursa != null && sursa != lista) {
+                ProdusComanda produs = gasesteProdus(sursa, idProdus);
 
-                    ProdusComanda produs = gasesteProdus(sursa, idProdus);
+                if (produs != null) {
 
-                    if (produs != null) {
+                    MutareProdusStrategy strategie =
+                            toggleSplit != null && toggleSplit.isSelected()
+                                    ? mutarePartiala
+                                    : mutareCompleta;
 
-                        MutareProdusStrategy strategie =
-                                toggleSplit != null && toggleSplit.isSelected()
-                                        ? mutarePartiala
-                                        : mutareCompleta;
+                    strategie.muta(sursa, lista, produs);
 
-                        strategie.muta(sursa, lista, produs);
-
-                        succes = true;
-                    }
+                    succes = true;
                 }
             }
 
             event.setDropCompleted(succes);
+            listaSursaCurenta = null;
+
             event.consume();
         });
     }

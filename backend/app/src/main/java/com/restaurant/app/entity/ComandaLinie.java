@@ -30,4 +30,10 @@ public class ComandaLinie {
 
     @Column(length = 255)
     private String observatii;
+
+    @Column(name = "pret_unitar", nullable = false, precision = 15, scale = 2)
+    private BigDecimal pretUnitar;
+
+    @Column(name = "cota_tva", nullable = false, precision = 5, scale = 2)
+    private BigDecimal cotaTva;
 }

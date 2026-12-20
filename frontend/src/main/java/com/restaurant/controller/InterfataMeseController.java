@@ -24,12 +24,14 @@ import com.restaurant.utils.SliderUtils;
 import com.restaurant.utils.ToggleUtils;
 
 import com.restaurant.api.ApiComandaTest;
+import com.restaurant.api.CiorneApi;
 import com.restaurant.api.ComandaApi;
 import com.restaurant.controller.ComenziController;
 import com.restaurant.controller.MeseController;
 import com.restaurant.dto.ComandaDto;
 import com.restaurant.model.Point;
 import com.restaurant.model.Shape;
+import com.restaurant.model.comanda.CiornaFactura;
 import com.restaurant.model.comanda.Comanda;
 import com.restaurant.model.Circle;
 import com.restaurant.model.Rectangle;
@@ -39,6 +41,7 @@ import com.restaurant.handler.MenuHandler;
 import com.restaurant.handler.ObjectsResizeHandler;
 
 import javafx.scene.layout.AnchorPane;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -337,117 +340,111 @@ public class InterfataMeseController implements ConstantsMese {
     }
 
     // scris 4 DEC Big 26
+    // modificat 20 DEC big 26
     //aceasta e metoda ce va deschide meniul comenzi 
+
+    private record DateComanda(
+            Comanda comanda,
+            List<CiornaFactura> ciorne
+    ) {}
     @FXML
     private void verificaComanda() {
-        try {
-            // 1. Verificăm dacă există un element selectat
-            if (elementSelectat == null) {
-                System.out.println("Nu este selectat niciun element.");
-                return;
-            }
 
-            if (elementSelectat.getId() == null) {
-                System.out.println("Elementul selectat nu are ID.");
-                return;
-            }
-
-            // 2. Obținem comanda activă pentru masa selectată
-            ComandaApi comandaApi = new ComandaApi();
-
-            ComandaDto comandaDto =
-                    comandaApi.getComandaActiva(elementSelectat.getId());
-
-            if (comandaDto == null) {
-                System.out.println("Masa nu are o comandă activă.");
-                return;
-            }
-
-            Comanda comanda = comandaDto.toModel();
-
-            // 3. Obținem scena actuală
-            Scene scenaMese = btnVerificaComanda.getScene();
-
-            System.out.println("\n========== DESCHIDERE COMENZI ==========");
-            System.out.println("Scena Mese: "
-                    + scenaMese.getWidth() + " x " + scenaMese.getHeight());
-
-            System.out.println("Canvas: "
-                    + restaurantCanvas.getWidth() + " x "
-                    + restaurantCanvas.getHeight());
-
-            System.out.println("CanvasPane: "
-                    + canvasPane.getWidth() + " x "
-                    + canvasPane.getHeight());
-
-            // 4. Încărcăm interfața comenzilor
-            FXMLLoader loader = new FXMLLoader(
-                getClass().getResource(
-                    "/com/restaurant/interfaces/comenzi.fxml"
-                )
-            );
-
-            Parent root = loader.load();
-
-            System.out.println("\n=== ROOT DUPĂ LOADER.LOAD() ===");
-            System.out.println("Bounds: " + root.getBoundsInLocal());
-            System.out.println("Layout: " + root.getLayoutBounds());
-
-            // 5. Obținem controller-ul interfeței comenzilor
-            ComenziController controller = loader.getController();
-
-            // 6. Transmitem comanda primită de la backend
-            controller.incarcaComanda(comanda);
-
-            // Transmitem scena la care trebuie să revenim
-            controller.setScenaMese(scenaMese);
-
-            Stage stage = (Stage) scenaMese.getWindow();
-
-            // 7. Creăm scena nouă la aceleași dimensiuni
-            Scene scenaComenzi = new Scene(
-                root,
-                scenaMese.getWidth(),
-                scenaMese.getHeight()
-            );
-
-            System.out.println("\n=== SCENA COMENZI ÎNAINTE DE ATAȘARE ===");
-            System.out.println("Scene: "
-                    + scenaComenzi.getWidth() + " x "
-                    + scenaComenzi.getHeight());
-            System.out.println("Root: " + root.getBoundsInLocal());
-
-            // 8. Schimbăm scena
-            stage.setScene(scenaComenzi);
-
-            Platform.runLater(() -> {
-                System.out.println("\n=== ÎNAINTE DE APPLY CSS / LAYOUT ===");
-                System.out.println("Stage showing: " + stage.isShowing());
-                System.out.println("Scena atașată: "
-                        + (stage.getScene() == scenaComenzi));
-                System.out.println("Root atașat la scenă: "
-                        + (root.getScene() == scenaComenzi));
-                System.out.println("Root visible: " + root.isVisible());
-
-                root.applyCss();
-                root.requestLayout();
-                root.layout();
-
-                System.out.println("\n=== DUPĂ APPLY CSS / LAYOUT ===");
-                System.out.println("Root: " + root.getBoundsInLocal());
-            });
-
-            System.out.println("\n=== DUPĂ STAGE.SETSCENE() ===");
-            System.out.println("Stage: "
-                    + stage.getWidth() + " x " + stage.getHeight());
-            System.out.println("Scene: "
-                    + scenaComenzi.getWidth() + " x "
-                    + scenaComenzi.getHeight());
-            System.out.println("Root: " + root.getBoundsInLocal());
-
-        } catch (IOException | InterruptedException e) {
-            e.printStackTrace();
+        if (elementSelectat == null || elementSelectat.getId() == null) {
+            System.out.println("Nu este selectată o masă validă.");
+            return;
         }
+
+        Long masaId = elementSelectat.getId();
+
+        Scene scenaMese = btnVerificaComanda.getScene();
+        Stage stage = (Stage) scenaMese.getWindow();
+
+        btnVerificaComanda.setDisable(true);
+
+        Task<DateComanda> task = new Task<>() {
+
+            @Override
+            protected DateComanda call() throws Exception {
+
+                // 1. Obținem comanda activă
+                ComandaApi comandaApi = new ComandaApi();
+
+                ComandaDto comandaDto =
+                        comandaApi.getComandaActiva(masaId);
+
+                if (comandaDto == null) {
+                    throw new IllegalStateException(
+                            "Masa nu are o comandă activă."
+                    );
+                }
+
+                Comanda comanda = comandaDto.toModel();
+
+                // 2. Obținem ciornele comenzii
+                CiorneApi ciorneApi = new CiorneApi();
+
+                List<CiornaFactura> ciorne =
+                        ciorneApi.getCiorne(comanda.getId());
+
+                return new DateComanda(comanda, ciorne);
+            }
+        };
+
+        task.setOnSucceeded(event -> {
+
+            btnVerificaComanda.setDisable(false);
+
+            try {
+                DateComanda date = task.getValue();
+
+                FXMLLoader loader = new FXMLLoader(
+                        getClass().getResource(
+                                "/com/restaurant/interfaces/comenzi.fxml"
+                        )
+                );
+
+                Parent root = loader.load();
+
+                ComenziController controller = loader.getController();
+
+                // Încărcăm întâi comanda, apoi ciornele
+                controller.incarcaComanda(date.comanda());
+                controller.incarcaCiorne(date.ciorne());
+
+                controller.setScenaMese(scenaMese);
+
+                Scene scenaComenzi = new Scene(
+                        root,
+                        scenaMese.getWidth(),
+                        scenaMese.getHeight()
+                );
+
+                stage.setScene(scenaComenzi);
+
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        });
+
+        task.setOnFailed(event -> {
+
+            btnVerificaComanda.setDisable(false);
+
+            Throwable eroare = task.getException();
+
+            eroare.printStackTrace();
+
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Eroare");
+            alert.setHeaderText("Nu s-a putut încărca comanda.");
+            alert.setContentText(eroare.getMessage());
+            alert.showAndWait();
+        });
+
+        Thread thread = new Thread(task);
+        thread.setDaemon(true);
+        thread.start();
     }
 
 

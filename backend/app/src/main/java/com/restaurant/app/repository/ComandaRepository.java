@@ -4,7 +4,10 @@ package com.restaurant.app.repository;
 import com.restaurant.app.entity.Comanda;
 import com.restaurant.app.entity.Comanda.StatusComanda;
 
+import jakarta.persistence.LockModeType;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -35,4 +38,9 @@ public interface ComandaRepository extends JpaRepository<Comanda, Long> {
             @Param("masaId") Long masaId,
             @Param("status") StatusComanda status
     );
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT c FROM Comanda c WHERE c.id = :id")
+    Optional<Comanda> findByIdForUpdate(@Param("id") Long id);
+    
 }
