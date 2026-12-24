@@ -1,5 +1,10 @@
 package com.restaurant.controller;
 
+import com.restaurant.api.ApiClient;
+import com.restaurant.api.ComandaApi;
+import com.restaurant.api.MeniuApi;
+import java.util.concurrent.Callable;
+import java.util.function.Consumer;
 import com.restaurant.api.CiorneApi;
 import com.restaurant.dto.CiornaFacturaLinieRequestDto;
 import com.restaurant.dto.CiornaFacturaRequestDto;
@@ -66,6 +71,9 @@ public class ComenziController {
     private Scene scenaMese;
 
     private Long comandaId;
+    private Long masaId;
+    private Comanda comandaCurenta;
+    private boolean navigareInCurs;
 
     private List<ProdusComanda> produseComandaInitiale = List.of();
 
@@ -121,6 +129,7 @@ public class ComenziController {
 
     public void incarcaComanda(Comanda comanda) {
         this.comandaId = comanda.getId();
+        this.comandaCurenta = comanda;
 
         produseComandaInitiale = List.copyOf(comanda.getProduse());
 
@@ -382,6 +391,89 @@ public class ComenziController {
         );
 
         actualizeaza.run();
+    }
+
+    public void setMasaId(Long masaId) {
+        this.masaId = masaId;
+    }
+
+    /** Salveaza ciornele, apoi deschide meniul pentru comanda curenta. */
+    @FXML
+    private void adaugaProduse() {
+        if (comandaId == null || navigareInCurs) return;
+
+        List<CiornaFacturaRequestDto> ciorne;
+        try {
+            ciorne = construiesteCerereCiorne();
+        } catch (RuntimeException e) {
+            afiseazaEroareSalvare(e.getMessage());
+            return;
+        }
+
+        ruleaza(() -> {
+            new CiorneApi().salveazaCiorne(comandaId, ciorne);
+            return null;
+        }, nimic -> deschideMeniu());
+    }
+
+    private void deschideMeniu() {
+        Scene scena = listaComanda.getScene();
+        Parent radacinaComanda = scena.getRoot();
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/com/restaurant/interfaces/Meniu.fxml"));
+            Parent meniu = loader.load();
+            meniu.getStylesheets().add(getClass()
+                    .getResource("/com/restaurant/style/application.css").toExternalForm());
+
+            InterfataMeniuController controller = loader.getController();
+            controller.modComanda(comandaCurenta, masaId,
+                    () -> revinoDinMeniu(scena, radacinaComanda));
+            ApiClient client = new ApiClient();
+            controller.initializeaza(new MeniuApi(client), client.getBaseUrl());
+
+            scena.setRoot(meniu);
+        } catch (IOException e) {
+            e.printStackTrace();
+            new Alert(Alert.AlertType.ERROR, "Meniul nu s-a putut deschide.").showAndWait();
+        }
+    }
+
+    private record DateReincarcate(Comanda comanda, List<CiornaFactura> ciorne) {}
+
+    private void revinoDinMeniu(Scene scena, Parent radacinaComanda) {
+        if (navigareInCurs) return;
+        ruleaza(() -> {
+            Comanda comanda = new ComandaApi().getComandaActiva(masaId).toModel();
+            return new DateReincarcate(comanda, new CiorneApi().getCiorne(comanda.getId()));
+        }, date -> {
+            incarcaComanda(date.comanda());
+            incarcaCiorne(date.ciorne());
+            scena.setRoot(radacinaComanda);
+        });
+    }
+
+    private <T> void ruleaza(Callable<T> actiune, Consumer<T> laSucces) {
+        navigareInCurs = true;
+        Task<T> task = new Task<>() {
+            @Override
+            protected T call() throws Exception {
+                return actiune.call();
+            }
+        };
+        task.setOnSucceeded(e -> {
+            navigareInCurs = false;
+            laSucces.accept(task.getValue());
+        });
+        task.setOnFailed(e -> {
+            navigareInCurs = false;
+            task.getException().printStackTrace();
+            new Alert(Alert.AlertType.ERROR,
+                    "Operația a eșuat: " + task.getException().getMessage()).showAndWait();
+        });
+        Thread fir = new Thread(task);
+        fir.setDaemon(true);
+        fir.start();
     }
 
     public void setScenaMese(Scene scenaMese) {

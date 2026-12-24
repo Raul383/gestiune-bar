@@ -8,14 +8,14 @@
     <top>
         <HBox spacing="10" alignment="CENTER_LEFT" styleClass="page-header">
             <Button text="← Înapoi" onAction="#inapoi" styleClass="meniu-secondary-button"/>
-            <Label text="Meniu" styleClass="meniu-title"/>
+            <Label fx:id="titlu" text="Meniu" styleClass="meniu-title"/>
             <TextField fx:id="cautare" promptText="Caută produs..." styleClass="meniu-search"/>
             <ComboBox fx:id="filtruCategorie" promptText="Toate categoriile" styleClass="meniu-filter"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button text="Disponibil / Indisponibil" onAction="#comutaDisponibil" styleClass="meniu-secondary-button"/>
-            <Button text="Editează" onAction="#editeaza" styleClass="meniu-secondary-button"/>
-            <Button text="Șterge" onAction="#sterge" styleClass="meniu-danger-button"/>
-            <Button text="+ Adaugă produs" onAction="#adauga" styleClass="meniu-primary-button"/>
+            <Button text="Disponibil / Indisponibil" fx:id="btnDisponibil" onAction="#comutaDisponibil" styleClass="meniu-secondary-button"/>
+            <Button text="Editează" fx:id="btnEditeaza" onAction="#editeaza" styleClass="meniu-secondary-button"/>
+            <Button text="Șterge" fx:id="btnSterge" onAction="#sterge" styleClass="meniu-danger-button"/>
+            <Button text="+ Adaugă produs" fx:id="btnAdauga" onAction="#adauga" styleClass="meniu-primary-button"/>
         </HBox>
     </top>
     <center>

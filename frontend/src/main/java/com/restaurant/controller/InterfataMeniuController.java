@@ -1,5 +1,17 @@
 package com.restaurant.controller;
 
+import com.restaurant.api.ComandaApi;
+import com.restaurant.dto.ComandaDto;
+import com.restaurant.model.comanda.Comanda;
+import com.restaurant.model.comanda.ProdusComanda;
+import javafx.concurrent.Task;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+import java.util.HashMap;
+import java.util.Map;
 import com.restaurant.App;
 import com.restaurant.api.MeniuApi;
 import com.restaurant.model.meniu.MeniuItem;
@@ -26,12 +38,28 @@ public class InterfataMeniuController {
 
     private static final double VITEZA = 3.0;
     private final List<MeniuItem> toate = new ArrayList<>();
+    private static final String TOATE_CATEGORIILE = "Toate";
     private MeniuApi meniuApi;
     private String baseUrl;
     @FXML private TextField cautare;
+    @FXML private Label titlu;
+    @FXML private Button btnDisponibil;
+    @FXML private Button btnEditeaza;
+    @FXML private Button btnSterge;
+    @FXML private Button btnAdauga;
+
+    // Mod comanda: comandaId == null inseamna modul obisnuit de administrare
+    private Long comandaId;
+    private Runnable laInapoi;
+    private final ComandaApi comandaApi = new ComandaApi();
+    private final Map<Long, BigDecimal> cantitati = new HashMap<>();
+    private boolean apelInCurs;
 
     private MeniuItem produsSelectat;
     private Node cardSelectat;
+
+    private final Map<Long, Label> eticheteCantitate = new HashMap<>();
+    private final Map<Long, Button> butoaneMinus = new HashMap<>();
 
     @FXML
     private void initialize() {
@@ -57,6 +85,86 @@ public class InterfataMeniuController {
         incarcaMeniu();
     }
 
+    /** Se apeleaza cand meniul e deschis din ecranul unei comenzi. */
+    public void modComanda(Comanda comanda, Long masaId, Runnable laInapoi) {
+        this.comandaId = comanda.getId();
+        this.laInapoi = laInapoi;
+        titlu.setText("Comanda " + comanda.getNumarComanda() + ", masa " + masaId);
+        for (Button b : List.of(btnDisponibil, btnEditeaza, btnSterge, btnAdauga)) {
+            b.setVisible(false);
+            b.setManaged(false);
+        }
+        actualizeazaCantitati(comanda);
+        aplicaFiltru();
+    }
+
+    private void actualizeazaCantitati(Comanda comanda) {
+        cantitati.clear();
+        for (ProdusComanda p : comanda.getProduse()) {
+            cantitati.merge(p.getMeniuId(), p.getCantitate(), BigDecimal::add);
+        }
+    }
+
+    private void adaugaControale(VBox card, MeniuItem produs) {
+        BigDecimal cantitate = cantitati.getOrDefault(produs.getId(), BigDecimal.ZERO);
+
+        Button minus = new Button("−");
+        Button plus = new Button("+");
+        minus.getStyleClass().add("meniu-secondary-button");
+        plus.getStyleClass().add("meniu-primary-button");
+        minus.setDisable(cantitate.signum() == 0);
+        plus.setDisable(Boolean.FALSE.equals(produs.getDisponibil()));
+        minus.setOnAction(e -> schimbaCantitatea(produs, false));
+        plus.setOnAction(e -> schimbaCantitatea(produs, true));
+
+        Label numar = new Label(cantitate.stripTrailingZeros().toPlainString());
+        numar.getStyleClass().add("meniu-card-price");
+
+        eticheteCantitate.put(produs.getId(), numar);
+        butoaneMinus.put(produs.getId(), minus);
+
+        HBox controale = new HBox(14, minus, numar, plus);
+        controale.setAlignment(Pos.CENTER);
+        card.getChildren().add(controale);
+    }
+
+    private void schimbaCantitatea(MeniuItem produs, boolean adauga) {
+        if (apelInCurs) return;
+        apelInCurs = true;
+
+        Task<ComandaDto> task = new Task<>() {
+            @Override
+            protected ComandaDto call() throws Exception {
+                return adauga
+                        ? comandaApi.plus(comandaId, produs.getId())
+                        : comandaApi.minus(comandaId, produs.getId());
+            }
+        };
+        task.setOnSucceeded(e -> {
+            apelInCurs = false;
+            actualizeazaCantitati(task.getValue().toModel());
+            actualizeazaControaleCantitate();
+        });
+        task.setOnFailed(e -> {
+            apelInCurs = false;
+            arataEroare(task.getException());
+        });
+        Thread fir = new Thread(task);
+        fir.setDaemon(true);
+        fir.start();
+    }
+
+    private void actualizeazaControaleCantitate() {
+        for (Map.Entry<Long, Label> intrare : eticheteCantitate.entrySet()) {
+            BigDecimal c = cantitati.getOrDefault(intrare.getKey(), BigDecimal.ZERO);
+            intrare.getValue().setText(c.stripTrailingZeros().toPlainString());
+            Button minus = butoaneMinus.get(intrare.getKey());
+            if (minus != null) {
+                minus.setDisable(c.signum() == 0);
+            }
+        }
+    }
+
     private void incarcaMeniu() {
         meniuApi.loadMeniu()
                 .thenAccept(items -> Platform.runLater(() -> {
@@ -70,22 +178,32 @@ public class InterfataMeniuController {
 
     private void actualizeazaFiltru() {
         String curent = filtruCategorie.getValue();
-        List<String> categorii = toate.stream()
+        List<String> categorii = new ArrayList<>();
+        categorii.add(TOATE_CATEGORIILE);
+        categorii.addAll(toate.stream()
                 .map(MeniuItem::getCategorie)
                 .filter(c -> c != null && !c.isBlank())
-                .distinct().sorted().toList();
+                .distinct().sorted().toList());
+
         filtruCategorie.getItems().setAll(categorii);
-        filtruCategorie.setValue(categorii.contains(curent) ? curent : null);
+        if (curent != null && categorii.contains(curent)) {
+            filtruCategorie.setValue(curent);
+        } else {
+            filtruCategorie.setValue(TOATE_CATEGORIILE);
+        }
     }
 
     private void aplicaFiltru() {
         String cat = filtruCategorie.getValue();
         String text = normalizeaza(cautare.getText());
+        boolean toateCategoriile = (cat == null || TOATE_CATEGORIILE.equals(cat));
 
         produsSelectat = null;
         cardSelectat = null;
+        eticheteCantitate.clear();
+        butoaneMinus.clear();
         grila.getChildren().setAll(toate.stream()
-                .filter(p -> cat == null || cat.equals(p.getCategorie()))
+                .filter(p -> toateCategoriile || cat.equals(p.getCategorie()))
                 .filter(p -> text.isEmpty()
                         || normalizeaza(p.getDenumire()).contains(text)
                         || normalizeaza(p.getCategorie()).contains(text)
@@ -104,7 +222,11 @@ public class InterfataMeniuController {
     }
 
     private Node creeazaCard(MeniuItem produs) {
-        Node card = MeniuCardRenderer.creeaza(produs, baseUrl);
+        VBox card = MeniuCardRenderer.creeaza(produs, baseUrl);
+        if (comandaId != null) {
+            adaugaControale(card, produs);
+            return card;
+        }
         card.setOnMouseClicked(e -> {
             selecteaza(produs, card);
             if (e.getClickCount() == 2) editeaza();
@@ -173,6 +295,10 @@ public class InterfataMeniuController {
 
     @FXML
     private void inapoi() {
+        if (comandaId != null) {
+            if (!apelInCurs) laInapoi.run();
+            return;
+        }
         try {
             App.setRoot("Dashboard");
         } catch (IOException e) {
