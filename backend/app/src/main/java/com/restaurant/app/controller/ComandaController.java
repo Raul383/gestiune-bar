@@ -1,6 +1,8 @@
 
 package com.restaurant.app.controller;
 
+import com.restaurant.app.service.ComandaProduseService;
+import org.springframework.web.bind.annotation.PostMapping;
 import com.restaurant.app.dto.ComandaResponse;
 import com.restaurant.app.service.ComandaService;
 
@@ -14,9 +16,27 @@ import org.springframework.web.server.ResponseStatusException;
 public class ComandaController {
 
     private final ComandaService comandaService;
+    private final ComandaProduseService produseService;
 
-    public ComandaController(ComandaService comandaService) {
+    public ComandaController(ComandaService comandaService,
+                             ComandaProduseService produseService) {
         this.comandaService = comandaService;
+        this.produseService = produseService;
+    }
+
+    @PostMapping("/masa/{masaId}")
+    public ComandaResponse deschideComanda(@PathVariable Long masaId) {
+        return produseService.deschide(masaId);
+    }
+
+    @PostMapping("/{id}/produse/{meniuId}/plus")
+    public ComandaResponse plus(@PathVariable Long id, @PathVariable Long meniuId) {
+        return produseService.plus(id, meniuId);
+    }
+
+    @PostMapping("/{id}/produse/{meniuId}/minus")
+    public ComandaResponse minus(@PathVariable Long id, @PathVariable Long meniuId) {
+        return produseService.minus(id, meniuId);
     }
 
     @GetMapping("/{id}")

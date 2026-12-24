@@ -43,9 +43,9 @@ public class ComandaService {
 
             Meniu meniu = linie.getMeniu();
 
-            BigDecimal pretUnitar = meniu.getPret();
+            BigDecimal pretUnitar = linie.getPretUnitar();
             BigDecimal cantitate = linie.getCantitate();
-            BigDecimal cotaTva = meniu.getCotaTva();
+            BigDecimal cotaTva = linie.getCotaTva();
 
             BigDecimal valoareFaraTva = pretUnitar
                     .multiply(cantitate)
@@ -117,9 +117,9 @@ public class ComandaService {
 
             Meniu meniu = linie.getMeniu();
 
-            BigDecimal pretUnitar = meniu.getPret();
+            BigDecimal pretUnitar = linie.getPretUnitar();
             BigDecimal cantitate = linie.getCantitate();
-            BigDecimal cotaTva = meniu.getCotaTva();
+            BigDecimal cotaTva = linie.getCotaTva();
 
             BigDecimal valoareFaraTva = pretUnitar
                     .multiply(cantitate)

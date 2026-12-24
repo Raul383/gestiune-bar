@@ -16,4 +16,3 @@ DROP TABLE if EXISTS Mese  ;
 
 DROP DATABASE IF EXISTS management_restaurant_db;
 
-

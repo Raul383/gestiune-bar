@@ -347,6 +347,31 @@ public class InterfataMeseController implements ConstantsMese {
             Comanda comanda,
             List<CiornaFactura> ciorne
     ) {}
+    private void propuneComandaNoua(Long masaId) {
+        Alert intrebare = new Alert(Alert.AlertType.CONFIRMATION,
+                "Masa nu are o comandă activă. Deschizi una?",
+                javafx.scene.control.ButtonType.YES,
+                javafx.scene.control.ButtonType.NO);
+        if (intrebare.showAndWait().orElse(null) != javafx.scene.control.ButtonType.YES) {
+            return;
+        }
+
+        Task<Void> task = new Task<>() {
+            @Override
+            protected Void call() throws Exception {
+                new ComandaApi().deschideComanda(masaId);
+                return null;
+            }
+        };
+        task.setOnSucceeded(e -> verificaComanda());
+        task.setOnFailed(e -> new Alert(Alert.AlertType.ERROR,
+                "Comanda nu s-a putut deschide: " + task.getException().getMessage()).showAndWait());
+
+        Thread fir = new Thread(task);
+        fir.setDaemon(true);
+        fir.start();
+    }
+
     @FXML
     private void verificaComanda() {
 
@@ -374,9 +399,7 @@ public class InterfataMeseController implements ConstantsMese {
                         comandaApi.getComandaActiva(masaId);
 
                 if (comandaDto == null) {
-                    throw new IllegalStateException(
-                            "Masa nu are o comandă activă."
-                    );
+                    return null;
                 }
 
                 Comanda comanda = comandaDto.toModel();
@@ -398,6 +421,11 @@ public class InterfataMeseController implements ConstantsMese {
             try {
                 DateComanda date = task.getValue();
 
+                if (date == null) {
+                    propuneComandaNoua(masaId);
+                    return;
+                }
+
                 FXMLLoader loader = new FXMLLoader(
                         getClass().getResource(
                                 "/com/restaurant/interfaces/comenzi.fxml"
@@ -413,6 +441,7 @@ public class InterfataMeseController implements ConstantsMese {
                 controller.incarcaCiorne(date.ciorne());
 
                 controller.setScenaMese(scenaMese);
+                controller.setMasaId(masaId);
 
                 Scene scenaComenzi = new Scene(
                         root,

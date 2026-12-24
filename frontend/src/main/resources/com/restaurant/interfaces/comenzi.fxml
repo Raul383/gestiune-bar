@@ -29,6 +29,10 @@
 
             <HBox HBox.hgrow="ALWAYS"/>
 
+            <Button text="Adaugă produse"
+                    onAction="#adaugaProduse"
+                    styleClass="primary-button"/>
+
             <Button text="Salvează facturile"
                     onAction="#salveazaFacturi"
                     styleClass="primary-button"/>

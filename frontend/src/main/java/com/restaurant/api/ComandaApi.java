@@ -29,6 +29,41 @@ public class ComandaApi {
                 .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES,false);
     }
 
+    private static final String URL_COMENZI = "http://localhost:8080/api/comenzi/";
+
+    public ComandaDto deschideComanda(Long masaId)
+            throws IOException, InterruptedException {
+        return trimitePost(URL_COMENZI + "masa/" + masaId);
+    }
+
+    public ComandaDto plus(Long comandaId, Long meniuId)
+            throws IOException, InterruptedException {
+        return trimitePost(URL_COMENZI + comandaId + "/produse/" + meniuId + "/plus");
+    }
+
+    public ComandaDto minus(Long comandaId, Long meniuId)
+            throws IOException, InterruptedException {
+        return trimitePost(URL_COMENZI + comandaId + "/produse/" + meniuId + "/minus");
+    }
+
+    private ComandaDto trimitePost(String url)
+            throws IOException, InterruptedException {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(url))
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build();
+        HttpResponse<String> response = httpClient.send(
+                request, HttpResponse.BodyHandlers.ofString());
+
+        if (response.statusCode() != 200) {
+            String mesaj = objectMapper.readTree(response.body())
+                    .path("message").asText("");
+            throw new IOException(mesaj.isBlank()
+                    ? "HTTP " + response.statusCode() : mesaj);
+        }
+        return objectMapper.readValue(response.body(), ComandaDto.class);
+    }
+
     public ComandaDto getComandaActiva(Long masaId)
             throws IOException, InterruptedException {
 
