@@ -1,10 +1,12 @@
 
 package com.restaurant.app.service;
 
+import com.restaurant.app.dto.MasaConfiguratieRequest;
 import com.restaurant.app.entity.Masa;
 import com.restaurant.app.repository.MasaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
 
 import java.util.List;
 
@@ -35,5 +37,42 @@ public class MasaService {
 
     	    return mese;
     	}
-    
+    @Transactional
+    public Masa creeazaMasaNoua() {
+        Masa masa = masaRepository
+                .findFirstByDeletedTrueOrderByIdAsc()
+                .orElseGet(Masa::new);
+
+        masa.setNume("Masa Noua");
+        masa.setDeleted(false);
+        masa.setDeletedAt(null);
+        masa.setOcupata(false);
+
+        masa.setForma("DREPTUNGHI");
+        masa.setCoordX(BigDecimal.ZERO);
+        masa.setCoordY(BigDecimal.ZERO);
+
+        masa.setLatime(BigDecimal.ZERO);
+        masa.setLungime(BigDecimal.ZERO);
+        masa.setRaza(BigDecimal.ZERO);
+
+        return masaRepository.save(masa);
+    }
+
+    @Transactional
+    public void salveazaConfiguratii(List<MasaConfiguratieRequest> configuratii) {
+        for (MasaConfiguratieRequest config : configuratii) {
+            Masa masa = masaRepository.findById(config.id())
+                    .orElseThrow(() -> new RuntimeException(
+                            "Masa nu exista: " + config.id()
+                    ));
+
+            masa.setForma(config.forma());
+            masa.setCoordX(config.coordX());
+            masa.setCoordY(config.coordY());
+            masa.setLatime(config.latime());
+            masa.setLungime(config.lungime());
+            masa.setRaza(config.raza());
+        }
+    }
 }

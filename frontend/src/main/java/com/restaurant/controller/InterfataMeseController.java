@@ -8,6 +8,8 @@ import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -26,9 +28,11 @@ import com.restaurant.utils.ToggleUtils;
 import com.restaurant.api.ApiComandaTest;
 import com.restaurant.api.CiorneApi;
 import com.restaurant.api.ComandaApi;
+import com.restaurant.api.MasaApi;
 import com.restaurant.controller.ComenziController;
 import com.restaurant.controller.MeseController;
 import com.restaurant.dto.ComandaDto;
+import com.restaurant.dto.MasaConfiguratieRequest;
 import com.restaurant.model.Point;
 import com.restaurant.model.Shape;
 import com.restaurant.model.comanda.CiornaFactura;
@@ -269,15 +273,64 @@ public class InterfataMeseController implements ConstantsMese {
     private void adaugaElement(Point point) {
         Shape forma = creeazaForma(point);
 
-        if (forma == null) {
+        if (forma == null) return;
+
+        if (tipGroup.getSelectedToggle() == radioObstacol) {
+            adaugaInRestaurant(forma);
+            redrawRestaurant();
             return;
         }
 
-        //int rezultat = adaugaInRestaurant(forma);
-        adaugaInRestaurant(forma);
+        Task<MeseApi.MasaDto> task = new Task<>() {
+            @Override
+            protected MeseApi.MasaDto call() throws Exception {
+                return new MasaApi().creeazaMasaNoua();
+            }
+        };
 
-        redrawRestaurant();
-        //gestioneazaRezultat(rezultat, forma, point);
+        task.setOnSucceeded(e -> {
+            forma.setId(task.getValue().id());
+            adaugaInRestaurant(forma);
+            redrawRestaurant();
+        });
+
+        task.setOnFailed(e ->
+            new Alert(Alert.AlertType.ERROR,
+                "Nu s-a putut crea masa: " + task.getException().getMessage()
+            ).showAndWait()
+        );
+
+        Thread thread = new Thread(task);
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    @FXML
+    private void salveazaMese() {
+        List<MasaConfiguratieRequest> configuratii = creeazaConfiguratii();
+
+        Task<Void> task = new Task<>() {
+            @Override
+            protected Void call() throws Exception {
+                new MasaApi().salveazaConfiguratii(configuratii);
+                return null;
+            }
+        };
+
+        task.setOnSucceeded(e ->
+                new Alert(Alert.AlertType.INFORMATION,
+                        "Mesele au fost salvate cu succes!").showAndWait()
+        );
+
+        task.setOnFailed(e ->
+                new Alert(Alert.AlertType.ERROR,
+                        "Eroare la salvare: " + task.getException().getMessage()
+                ).showAndWait()
+        );
+
+        Thread thread = new Thread(task);
+        thread.setDaemon(true);
+        thread.start();
     }
 
     private Shape creeazaForma(Point point) {
@@ -513,6 +566,36 @@ public class InterfataMeseController implements ConstantsMese {
         Thread thread = new Thread(task);
         thread.setDaemon(true);
         thread.start();
+    }
+
+    private List<MasaConfiguratieRequest> creeazaConfiguratii() {
+        List<MasaConfiguratieRequest> configuratii = new ArrayList<>();
+
+        for (Shape forma : hartaRestaurant.getMese()) {
+            if (forma instanceof Circle cerc) {
+                configuratii.add(new MasaConfiguratieRequest(
+                        cerc.getId(),
+                        "CERC",
+                        BigDecimal.valueOf(cerc.getX()),
+                        BigDecimal.valueOf(cerc.getY()),
+                        BigDecimal.ZERO,
+                        BigDecimal.ZERO,
+                        BigDecimal.valueOf(cerc.getRadius())
+                ));
+            } else if (forma instanceof Rectangle dreptunghi) {
+                configuratii.add(new MasaConfiguratieRequest(
+                        dreptunghi.getId(),
+                        "DREPTUNGHI",
+                        BigDecimal.valueOf(dreptunghi.getXMin()),
+                        BigDecimal.valueOf(dreptunghi.getYMin()),
+                        BigDecimal.valueOf(dreptunghi.getWidth()),
+                        BigDecimal.valueOf(dreptunghi.getLength()),
+                        BigDecimal.ZERO
+                ));
+            }
+        }
+
+        return configuratii;
     }
 
 
