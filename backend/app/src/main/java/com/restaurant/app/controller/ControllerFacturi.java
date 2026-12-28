@@ -15,6 +15,11 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.time.LocalDate;
 
+import com.restaurant.app.dto.FacturaRequest;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.http.HttpStatus;
+
 @RestController
 @RequestMapping("/api/facturi")
 public class ControllerFacturi {
@@ -54,5 +59,20 @@ public class ControllerFacturi {
         ObjectNode detalii = mapper.valueToTree(factura);
         detalii.set("linii", mapper.valueToTree(factura.getLinii()));
         return ResponseEntity.ok(detalii);
+    }
+
+    // POST /api/facturi
+    @PostMapping
+    public ResponseEntity<ObjectNode> salveazaFactura(
+            @RequestBody FacturaRequest request) {
+
+        // Salvăm factura împreună cu produsele sale
+        Factura factura = facturiService.salveazaFactura(request);
+
+        // Construim răspunsul cu datele facturii și liniile acesteia
+        ObjectNode raspuns = mapper.valueToTree(factura);
+        raspuns.set("linii", mapper.valueToTree(factura.getLinii()));
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(raspuns);
     }
 }
