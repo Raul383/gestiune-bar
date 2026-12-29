@@ -18,7 +18,9 @@ module com.restaurant {
     opens com.restaurant.model.inventar to com.fasterxml.jackson.databind, javafx.base;
     opens com.restaurant.model.meniu to com.fasterxml.jackson.databind;
     opens com.restaurant.model.retete to com.fasterxml.jackson.databind, javafx.base;
-    
+    opens com.restaurant.model.risipa to com.fasterxml.jackson.databind, javafx.base;
+    exports com.restaurant.model.risipa;
+
     exports com.restaurant.model.retete;
 
     opens com.restaurant.dto to com.fasterxml.jackson.databind;

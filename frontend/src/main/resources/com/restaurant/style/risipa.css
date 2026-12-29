@@ -1,0 +1,204 @@
+/* Filtre și câmpuri */
+.risipa-search,
+.risipa-date-picker {
+    -fx-pref-height: 38;
+    -fx-background-color: #fdfbf8;
+    -fx-background-radius: 6;
+    -fx-border-color: #ded4ca;
+    -fx-border-radius: 6;
+    -fx-text-fill: #3d2c22;
+}
+
+.risipa-search {
+    -fx-padding: 8 12;
+    -fx-prompt-text-fill: #a29387;
+}
+
+.risipa-search:focused,
+.risipa-date-picker:focused {
+    -fx-border-color: #a57453;
+}
+
+.risipa-filter-label {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #513b2e;
+}
+
+/* Butoane acțiuni */
+.risipa-btn-primary,
+.risipa-btn-secondary,
+.risipa-btn-danger {
+    -fx-padding: 10 16;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+    -fx-cursor: hand;
+}
+
+.risipa-btn-primary {
+    -fx-background-color: #925e43;
+    -fx-border-color: #925e43;
+    -fx-text-fill: #ffffff;
+}
+
+.risipa-btn-primary:hover {
+    -fx-background-color: #784b33;
+}
+
+.risipa-btn-secondary {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #ddd0c4;
+    -fx-text-fill: #79513a;
+}
+
+.risipa-btn-secondary:hover {
+    -fx-background-color: #f5ece3;
+}
+
+.risipa-btn-danger {
+    -fx-background-color: #fff5f4;
+    -fx-border-color: #e4b5b0;
+    -fx-text-fill: #a13429;
+}
+
+.risipa-btn-danger:hover {
+    -fx-background-color: #fde4e1;
+}
+
+.risipa-btn-primary:focused,
+.risipa-btn-secondary:focused,
+.risipa-btn-danger:focused {
+    -fx-border-color: #c28d64;
+}
+
+/* Tabel */
+.risipa-tabel {
+    -fx-background-color: #ffffff;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+    -fx-border-color: #eee5dd transparent #eee5dd transparent;
+    -fx-table-cell-border-color: transparent;
+    -fx-fixed-cell-size: 46;
+    -fx-accent: #925e43;
+    -fx-selection-bar: #eddbca;
+    -fx-selection-bar-non-focused: #eddbca;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-cell-focus-inner-border: transparent;
+}
+
+.risipa-tabel .column-header-background,
+.risipa-tabel .column-header,
+.risipa-tabel .filler {
+    -fx-background-color: #f7f2ec;
+}
+
+.risipa-tabel .column-header {
+    -fx-pref-height: 42;
+    -fx-border-width: 0;
+}
+
+.risipa-tabel .column-header .label {
+    -fx-alignment: center;
+    -fx-padding: 0 10;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #806955;
+}
+
+.risipa-tabel .table-row-cell {
+    -fx-background-color: #ffffff;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent transparent #f2ece6 transparent;
+}
+
+.risipa-tabel .table-row-cell:odd {
+    -fx-background-color: #fdfbf8;
+}
+
+.risipa-tabel .table-row-cell:filled:hover {
+    -fx-background-color: #f8eee4;
+    -fx-cursor: hand;
+}
+
+.risipa-tabel .table-row-cell:filled:selected {
+    -fx-background-color: #eddbca;
+}
+
+.risipa-tabel .table-cell {
+    -fx-alignment: center;
+    -fx-padding: 0 10;
+    -fx-font-size: 14px;
+    -fx-text-fill: #4a3b30;
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-table-cell-border-color: transparent;
+}
+
+/* Dialoguri */
+.risipa-dialog {
+    -fx-background-color: #faf6f1;
+    -fx-font-family: "Segoe UI";
+}
+
+.risipa-dialog .header-panel {
+    -fx-background-color: #f3eae1;
+    -fx-border-color: transparent transparent #e2d5c8 transparent;
+}
+
+.risipa-dialog .header-panel .label {
+    -fx-text-fill: #3d2c22;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.risipa-dialog .label {
+    -fx-text-fill: #513b2e;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+.risipa-dialog .text-field,
+.risipa-dialog .combo-box,
+.risipa-dialog .date-picker {
+    -fx-pref-height: 36;
+    -fx-background-color: #ffffff;
+    -fx-border-color: #ded4ca;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-text-fill: #3d2c22;
+}
+
+.risipa-dialog .text-field:focused,
+.risipa-dialog .combo-box:focused,
+.risipa-dialog .date-picker:focused {
+    -fx-border-color: #925e43;
+}
+
+.risipa-dialog .button {
+    -fx-padding: 8 16;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-color: #ffffff;
+    -fx-border-color: #ddd0c4;
+    -fx-text-fill: #79513a;
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+    -fx-cursor: hand;
+}
+
+.risipa-dialog .button:hover {
+    -fx-background-color: #f5ece3;
+}
+
+.risipa-dialog .button:default {
+    -fx-background-color: #925e43;
+    -fx-border-color: #925e43;
+    -fx-text-fill: #ffffff;
+}
+
+.risipa-dialog .button:default:hover {
+    -fx-background-color: #784b33;
+}

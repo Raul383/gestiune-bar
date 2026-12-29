@@ -414,4 +414,9 @@ public class InterfataReteteController {
     private void goToRapoarte() throws IOException {
         App.setRoot("InterfataRapoarte");
     }
+
+    @FXML
+    private void goToRisipa() throws IOException {
+    App.setRoot("InterfataRisipa");
+    }
 }

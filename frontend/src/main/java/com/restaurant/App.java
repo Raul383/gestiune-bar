@@ -7,12 +7,14 @@ import com.restaurant.api.InventarApi;
 import com.restaurant.api.MeniuApi;
 import com.restaurant.api.RapoarteApi;
 import com.restaurant.api.ReteteApi;
+import com.restaurant.api.RisipaApi;
 import com.restaurant.controller.InterfataFacturiController;
 import com.restaurant.controller.DashboardController;
 import com.restaurant.controller.InterfataMeniuController;
 import com.restaurant.controller.InterfataInventarController;
 import com.restaurant.controller.InterfataRapoarteController;
 import com.restaurant.controller.InterfataReteteController;
+import com.restaurant.controller.InterfataRisipaController;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -34,6 +36,7 @@ public class App extends Application {
     private static MeniuApi meniuApi;
     private static RapoarteApi rapoarteApi;
     private static ReteteApi reteteApi;
+    private static RisipaApi risipaApi;
 
     @Override
     public void start(Stage stage) throws IOException {
@@ -56,6 +59,7 @@ public class App extends Application {
         meniuApi = new MeniuApi(apiClient);
         rapoarteApi = new RapoarteApi(apiClient);
         reteteApi = new ReteteApi(apiClient);
+        risipaApi = new RisipaApi(apiClient);
     }
 
     public static void setRoot(String fxml) throws IOException {
@@ -88,8 +92,11 @@ public class App extends Application {
             inventarController.initializeaza(inventarApi);
         }
         if (controller instanceof InterfataReteteController reteteController) {
-    reteteController.initializeaza(reteteApi, meniuApi, inventarApi);
+            reteteController.initializeaza(reteteApi, meniuApi, inventarApi);
         }
+        if (controller instanceof InterfataRisipaController risipaController) {
+            risipaController.initializeaza(risipaApi, inventarApi);
+}
     }
 
     public static void main(String[] args) {

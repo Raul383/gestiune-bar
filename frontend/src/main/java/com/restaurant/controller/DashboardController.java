@@ -188,5 +188,10 @@ public class DashboardController {
     private void goToRetete() throws IOException {
         App.setRoot("InterfataRetete");
     }
+
+    @FXML
+    private void goToRisipa() throws IOException {
+    App.setRoot("InterfataRisipa");
+    }
 }
 
