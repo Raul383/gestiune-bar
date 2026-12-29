@@ -10,8 +10,10 @@ import javafx.fxml.FXMLLoader;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.restaurant.App;
 import com.restaurant.api.InterfataMeseApi;
@@ -29,6 +31,8 @@ import com.restaurant.utils.ToggleUtils;
 import com.restaurant.api.ApiComandaTest;
 import com.restaurant.api.CiorneApi;
 import com.restaurant.api.ComandaApi;
+import com.restaurant.dto.MasaDto;
+import com.restaurant.dto.ObstacolDto;
 //import com.restaurant.api.MasaApi;
 import com.restaurant.controller.ComenziController;
 import com.restaurant.controller.MeseController;
@@ -58,6 +62,7 @@ import javafx.scene.control.RadioButton;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Slider;
 import javafx.scene.control.SplitPane;
+import javafx.scene.control.TextField;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
@@ -113,6 +118,9 @@ public class InterfataMeseController implements ConstantsMese {
 
     @FXML private Button btnStergeElement;
 
+    @FXML private VBox numeMasaPanel;
+    @FXML private TextField txtNumeMasa;
+
     private final ToggleGroup modeGroup = new ToggleGroup();
     private final ToggleGroup shapeGroup = new ToggleGroup();
     private final ToggleGroup tipGroup = new ToggleGroup();
@@ -122,6 +130,8 @@ public class InterfataMeseController implements ConstantsMese {
     private final MeseController meseController = new MeseController();
     private final ObstacoleController obstacoleController = new ObstacoleController();
     private final ObstacoleApi obstacoleApi = new ObstacoleApi();
+    private final ComandaApi comandaApi = new ComandaApi();
+    private Set<Long> meseCuComenziActive = new HashSet<>();
     private HartaRestaurant hartaRestaurant;
     private RestaurantTransform  restaurantTransform;
     private Shape elementSelectat;
@@ -136,51 +146,6 @@ public class InterfataMeseController implements ConstantsMese {
 
     @FXML
     public void initialize() {
-
-        //hartaRestaurant = interfataApi.loadRestaurant();
-
-        /*
-        CanvasUtils.bindSizeToPane(restaurantCanvas, canvasPane, this::redrawRestaurant);
-
-        CanvasMouseHandler.getInstance().configure(
-            restaurantCanvas,
-            hartaRestaurant,
-            null
-        );
-        
-
-        menuHandler = new MenuHandler(
-            mainSplitPane,
-            menuScrollPane,
-            btnAscundeMeniu
-        );
-
-        resizeHandler = new ObjectsResizeHandler(
-            hartaRestaurant,
-            this::redrawRestaurant
-        );
-
-        resizeHandler.configure(
-            sliderRazaResize,
-            sliderLungimeResize,
-            sliderLatimeResize
-        );
-        
-        restaurantCanvas.setOnMouseClicked(event -> {
-            if (restaurantTransform == null) return;
-
-            Point point = restaurantTransform.pixelsToMeters(
-                event.getX(),
-                event.getY()
-            );
-
-            if (btnDraw.isSelected()) {
-                adaugaElement(point);
-            } else if (btnSelect.isSelected()) {
-                selecteazaElement(point);
-            }
-        });
-        */
         ButtonHandler.configureMoveLock(btnLockMove, infoLabel);
 
         ButtonHandler.configureResizeLock(
@@ -267,6 +232,7 @@ public class InterfataMeseController implements ConstantsMese {
 
             incarcaMeseDinApi();
             incarcaObstacoleDinApi();
+            incarcaMeseCuComenziActive();
         });
 
         task.setOnFailed(event -> {
@@ -383,8 +349,9 @@ public class InterfataMeseController implements ConstantsMese {
         );
 
         CanvasMouseHandler.getInstance().setRestaurantTransform(restaurantTransform);
+        CanvasMouseHandler.getInstance().setMeseCuComenziActive(meseCuComenziActive);
 
-        RestaurantRenderer.drawRestaurant(restaurantCanvas, hartaRestaurant, restaurantTransform, elementSelectat, CanvasMouseHandler.getInstance().getElementGhost(), RESTAURANT_MARGIN);
+        RestaurantRenderer.drawRestaurant(restaurantCanvas, hartaRestaurant, restaurantTransform, elementSelectat, CanvasMouseHandler.getInstance().getElementGhost(), meseCuComenziActive, RESTAURANT_MARGIN);
     }
 
     private void adaugaElement(Point point) {
@@ -394,9 +361,9 @@ public class InterfataMeseController implements ConstantsMese {
 
         if (tipGroup.getSelectedToggle() == radioObstacol) {
 
-            Task<ObstacoleApi.ObstacolDto> task = new Task<>() {
+            Task<ObstacolDto> task = new Task<>() {
                 @Override
-                protected ObstacoleApi.ObstacolDto call() throws Exception {
+                protected ObstacolDto call() throws Exception {
                     return obstacoleApi.creeazaObstacolNou();
                 }
             };
@@ -420,9 +387,9 @@ public class InterfataMeseController implements ConstantsMese {
 
             return;
         } else if (tipGroup.getSelectedToggle() == radioMasa) {
-            Task<MeseApi.MasaDto> task = new Task<>() {
+            Task<MasaDto> task = new Task<>() {
                 @Override
-                protected MeseApi.MasaDto call() throws Exception {
+                protected MasaDto call() throws Exception {
                     return meseApi.creeazaMasaNoua();
                 }
             };
@@ -448,7 +415,7 @@ public class InterfataMeseController implements ConstantsMese {
     }
 
     @FXML
-    private void salveazaMese() {
+    private void salveazaElemente() {
 
         if (!meseIncarcate || !obstacoleIncarcate) {
             new Alert(
@@ -534,6 +501,18 @@ public class InterfataMeseController implements ConstantsMese {
 
         btnStergeElement.setDisable(elementSelectat == null);
 
+        boolean esteMasa = elementSelectat != null
+                && hartaRestaurant.getMese().contains(elementSelectat);
+
+        numeMasaPanel.setVisible(esteMasa);
+        numeMasaPanel.setManaged(esteMasa);
+
+        if (esteMasa) {
+            txtNumeMasa.setText(elementSelectat.getNume());
+        } else {
+            txtNumeMasa.clear();
+        }
+
         resizeHandler.setElementSelectat(elementSelectat);
 
         resizeHandler.actualizeazaVizibilitateRedimensionare(elementSelectat, resizeOptionsPanel, resizeCircleParams, resizeRectangleParams);
@@ -571,7 +550,9 @@ public class InterfataMeseController implements ConstantsMese {
                 return null;
             }
         };
-        task.setOnSucceeded(e -> verificaComanda());
+        task.setOnSucceeded(e -> {  incarcaMeseCuComenziActive();
+                                    verificaComanda();
+                            });
         task.setOnFailed(e -> new Alert(Alert.AlertType.ERROR,
                 "Comanda nu s-a putut deschide: " + task.getException().getMessage()).showAndWait());
 
@@ -781,12 +762,65 @@ public class InterfataMeseController implements ConstantsMese {
         }
     }
 
+    @FXML
+    private void modificaNumeMasa() {
+        if (elementSelectat == null ||
+                !hartaRestaurant.getMese().contains(elementSelectat)) {
+            return;
+        }
+
+        String numeNou = txtNumeMasa.getText().trim();
+
+        if (numeNou.isBlank()) {
+            new Alert(
+                    Alert.AlertType.WARNING,
+                    "Introdu un nume pentru masă."
+            ).showAndWait();
+            return;
+        }
+
+        if (numeNou.length() > 50) {
+            new Alert(
+                    Alert.AlertType.WARNING,
+                    "Numele poate avea maximum 50 de caractere."
+            ).showAndWait();
+            return;
+        }
+
+        Long masaId = elementSelectat.getId();
+
+        Task<Void> task = new Task<>() {
+            @Override
+            protected Void call() throws Exception {
+                meseApi.actualizeazaNume(masaId, numeNou);
+                return null;
+            }
+        };
+
+        task.setOnSucceeded(event -> {
+            elementSelectat.setNume(numeNou);
+            redrawRestaurant();
+            infoLabel.setText("Numele mesei a fost modificat.");
+        });
+
+        task.setOnFailed(event -> {
+            new Alert(
+                    Alert.AlertType.ERROR,
+                    "Nu s-a putut modifica numele mesei: "
+                            + task.getException().getMessage()
+            ).showAndWait();
+        });
+
+        Thread thread = new Thread(task);
+        thread.setDaemon(true);
+        thread.start();
+    }
 
     private void incarcaMeseDinApi() {
         meseIncarcate = false;
-        Task<List<MeseApi.MasaDto>> task = new Task<>() {
+        Task<List<MasaDto>> task = new Task<>() {
             @Override
-            protected List<MeseApi.MasaDto> call() throws Exception {
+            protected List<MasaDto> call() throws Exception {
                 System.out.println(">>> Se execută GET /api/mese");
                 return meseApi.getMese();
             }
@@ -825,9 +859,9 @@ public class InterfataMeseController implements ConstantsMese {
     private void incarcaObstacoleDinApi() {
         obstacoleIncarcate = false;
 
-        Task<List<ObstacoleApi.ObstacolDto>> task = new Task<>() {
+        Task<List<ObstacolDto>> task = new Task<>() {
             @Override
-            protected List<ObstacoleApi.ObstacolDto> call() throws Exception {
+            protected List<ObstacolDto> call() throws Exception {
                 return obstacoleApi.getObstacole();
             }
         };
@@ -851,6 +885,31 @@ public class InterfataMeseController implements ConstantsMese {
             obstacoleIncarcate = false;
             infoLabel.setText("Eroare la încărcarea obstacolelor.");
             task.getException().printStackTrace();
+        });
+
+        Thread thread = new Thread(task);
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void incarcaMeseCuComenziActive() {
+        Task<List<Long>> task = new Task<>() {
+            @Override
+            protected List<Long> call() throws Exception {
+                return comandaApi.getMeseCuComenziActive();
+            }
+        };
+
+        task.setOnSucceeded(event -> {
+            meseCuComenziActive = new HashSet<>(task.getValue());
+            redrawRestaurant();
+        });
+
+        task.setOnFailed(event -> {
+            System.out.println(
+                    "Eroare la încărcarea comenzilor active: "
+                            + task.getException().getMessage()
+            );
         });
 
         Thread thread = new Thread(task);

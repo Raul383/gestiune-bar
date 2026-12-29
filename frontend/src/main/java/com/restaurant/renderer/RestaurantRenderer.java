@@ -8,10 +8,16 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.paint.Color;
 import javafx.scene.canvas.GraphicsContext;
 
+import java.util.Set;
+import com.restaurant.model.Circle;
+import com.restaurant.model.Rectangle;
+import com.restaurant.model.Point;
+
 public class RestaurantRenderer {
 
     private static final CircleRender CIRCLE_RENDER = new CircleRender();
     private static final RectangleRender RECTANGLE_RENDER = new RectangleRender();
+    private static final MasaTextHandler MASA_TEXT_HANDLER = new MasaTextHandler();
 
     // metoda scrisa in 26 NOV 2026
     public static void drawShape(
@@ -31,6 +37,7 @@ public class RestaurantRenderer {
             HartaRestaurant restaurant,
             RestaurantTransform transform,
             Shape elementSelectat,
+            Set<Long> meseCuComenziActive,
             double margin) {
 
         double lungime = restaurant.getLungime();
@@ -82,7 +89,13 @@ public class RestaurantRenderer {
         gc.setLineWidth(2);
 
         for (Shape masa : restaurant.getMese()) {
+            Color culoare = meseCuComenziActive.contains(masa.getId())
+                            ? Color.rgb(255, 100, 100, 0.3)
+                            : Color.rgb(100, 210, 130, 0.3);
+
+            coloreazaMasa(gc, masa, transform, culoare);
             drawShape(gc, masa, transform);
+            MASA_TEXT_HANDLER.draw(gc, masa, transform);
         }
 
         gc.setStroke(Color.GOLD);
@@ -98,6 +111,7 @@ public class RestaurantRenderer {
             RestaurantTransform transform,
             Shape elementSelectat,
             Shape elementGhost,
+            Set<Long> meseCuComenziActive,
             double margin) {
 
         // Desenarea normală a restaurantului
@@ -106,6 +120,7 @@ public class RestaurantRenderer {
                 restaurant,
                 transform,
                 elementSelectat,
+                meseCuComenziActive,
                 margin
         );
 
@@ -123,6 +138,51 @@ public class RestaurantRenderer {
             drawShape(gc, elementGhost, transform);
 
             gc.restore();
+        }
+    }
+
+    private static void coloreazaMasa(
+            GraphicsContext gc,
+            Shape masa,
+            RestaurantTransform transform,
+            Color culoare) {
+
+        gc.setFill(culoare);
+
+        if (masa instanceof Circle circle) {
+            Point center = transform.metersToPixels(
+                    circle.getX(),
+                    circle.getY()
+            );
+
+            double radius = transform.metersToPixelsDistance(
+                    circle.getRadius()
+            );
+
+            gc.fillOval(
+                    center.getX() - radius,
+                    center.getY() - radius,
+                    radius * 2,
+                    radius * 2
+            );
+
+        } else if (masa instanceof Rectangle rectangle) {
+            Point topLeft = transform.metersToPixels(
+                    rectangle.getXMin(),
+                    rectangle.getYMin()
+            );
+
+            Point bottomRight = transform.metersToPixels(
+                    rectangle.getXMax(),
+                    rectangle.getYMax()
+            );
+
+            gc.fillRect(
+                    topLeft.getX(),
+                    topLeft.getY(),
+                    bottomRight.getX() - topLeft.getX(),
+                    bottomRight.getY() - topLeft.getY()
+            );
         }
     }
 

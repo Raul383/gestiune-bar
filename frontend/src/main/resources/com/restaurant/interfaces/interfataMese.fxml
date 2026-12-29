@@ -8,6 +8,7 @@
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.Slider?>
 <?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.control.Tooltip?>
 
@@ -66,7 +67,7 @@
                                 <Tooltip text="Schemă Restaurant"/>
                             </tooltip>
                         </Button>
-                        <Button fx:id="btnSave" focusTraversable="false" minWidth="35.0" prefWidth="60" text="🗁"  onAction="#salveazaMese">
+                        <Button fx:id="btnSave" focusTraversable="false" minWidth="35.0" prefWidth="60" text="🗁"  onAction="#salveazaElemente">
                             <tooltip>
                                 <Tooltip text="Salvează Schema"/>
                             </tooltip>
@@ -182,6 +183,25 @@
                             </ToggleButton>
                         </HBox>
 
+                        <Separator/>
+                            <VBox fx:id="numeMasaPanel"
+                                spacing="5"
+                                visible="false"
+                                managed="false">
+
+                                <Label text="Numele mesei:"/>
+
+                                <HBox spacing="5">
+                                    <TextField fx:id="txtNumeMasa"
+                                            promptText="Introdu numele mesei"
+                                            HBox.hgrow="ALWAYS"/>
+
+                                    <Button fx:id="btnModificaNume"
+                                            text="Modifică"
+                                            onAction="#modificaNumeMasa"/>
+                                </HBox>
+
+                            </VBox>
                         <Separator/>
 
                         <Label text="Redimensionare element selectat"/>

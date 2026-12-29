@@ -6,12 +6,14 @@ import com.restaurant.model.Shape;
 import com.restaurant.model.Circle;
 import com.restaurant.model.Rectangle;
 
+import com.restaurant.dto.ObstacolDto;
+
 import java.util.List;
 
 public class ObstacoleController {
 
     public int incarcaObstacole(
-            List<ObstacoleApi.ObstacolDto> obstacoleDto,
+            List<ObstacolDto> obstacoleDto,
             HartaRestaurant hartaRestaurant) {
 
         if (obstacoleDto == null || hartaRestaurant == null) {
@@ -20,7 +22,7 @@ public class ObstacoleController {
 
         int numarAdaugate = 0;
 
-        for (ObstacoleApi.ObstacolDto dto : obstacoleDto) {
+        for (ObstacolDto dto : obstacoleDto) {
             Shape obstacol = creeazaObstacol(dto);
 
             if (obstacol == null) {
@@ -37,7 +39,7 @@ public class ObstacoleController {
         return numarAdaugate;
     }
 
-    private Shape creeazaObstacol(ObstacoleApi.ObstacolDto dto) {
+    private Shape creeazaObstacol(ObstacolDto dto) {
 
         if (dto.forma() == null ||
                 dto.coordX() == null ||

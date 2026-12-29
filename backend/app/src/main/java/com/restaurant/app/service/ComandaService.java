@@ -173,4 +173,11 @@ public class ComandaService {
                 StatusComanda.deschisa
         );
     }
+
+    @Transactional(readOnly = true)
+    public List<Long> getIdMeseCuComenziActive() {
+        return comandaRepository.findMeseCuComenziActive(
+                StatusComanda.deschisa
+        );
+    }
 }

@@ -3,7 +3,8 @@ package com.restaurant.api;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.restaurant.dto.ObstacolConfiguratieRequest;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
+import com.restaurant.dto.ObstacolDto;
 
 import java.io.IOException;
 import java.net.URI;
@@ -79,14 +80,5 @@ public class ObstacoleApi {
                     "Eroare API (" + response.statusCode() + "): " + response.body());
         }
     }
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public record ObstacolDto(
-            Long id,
-            java.math.BigDecimal latime,
-            java.math.BigDecimal lungime,
-            java.math.BigDecimal raza,
-            java.math.BigDecimal coordX,
-            java.math.BigDecimal coordY,
-            String forma
-    ) {}
+
 }

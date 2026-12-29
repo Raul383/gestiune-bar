@@ -90,4 +90,24 @@ public class MasaService {
             masa.setRaza(config.raza());
         }
     }
+
+    @Transactional
+    public void actualizeazaNume(Long id, String nume) {
+        if (nume == null || nume.isBlank()) {
+            throw new IllegalArgumentException("Numele mesei nu poate fi gol.");
+        }
+
+        if (nume.length() > 50) {
+            throw new IllegalArgumentException("Numele mesei poate avea maximum 50 de caractere.");
+        }
+
+        Masa masa = masaRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Masa nu a fost găsită."));
+
+        if (Boolean.TRUE.equals(masa.getDeleted())) {
+            throw new RuntimeException("Masa nu mai este activă.");
+        }
+
+        masa.setNume(nume.trim());
+    }
 }

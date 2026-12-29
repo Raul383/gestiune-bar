@@ -5,8 +5,9 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.restaurant.dto.MasaConfiguratieRequest;
 
+import com.restaurant.dto.MasaDto;
+
 import java.io.IOException;
-import java.math.BigDecimal;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -110,15 +111,31 @@ public class MeseApi {
         }
     }
 
-    public record MasaDto(
-            Long id,
-            String nume,
-            BigDecimal latime,
-            BigDecimal lungime,
-            BigDecimal raza,
-            BigDecimal coordX,
-            BigDecimal coordY,
-            String forma,
-            boolean ocupata
-    ) {}
+    public void actualizeazaNume(Long id, String nume)
+            throws IOException, InterruptedException {
+
+        String json = objectMapper.writeValueAsString(
+                new NumeMasaRequest(nume)
+        );
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(URL + "/" + id + "/nume"))
+                .header("Content-Type", "application/json")
+                .PUT(HttpRequest.BodyPublishers.ofString(json))
+                .build();
+
+        HttpResponse<String> response = httpClient.send(
+                request,
+                HttpResponse.BodyHandlers.ofString()
+        );
+
+        if (response.statusCode() != 200) {
+            throw new IOException(
+                    "Eroare la modificarea numelui mesei: " + response.body()
+            );
+        }
+    }
+
+    private record NumeMasaRequest(String nume) {}
+
 }

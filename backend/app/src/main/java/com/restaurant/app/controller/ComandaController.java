@@ -10,6 +10,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/comenzi")
 public class ComandaController {
@@ -69,5 +71,10 @@ public class ComandaController {
     @GetMapping("/masa/{masaId}/activa")
     public boolean areComandaActiva(@PathVariable Long masaId) {
         return comandaService.areComandaActiva(masaId);
+    }
+
+    @GetMapping("/mese-active")
+    public List<Long> getMeseCuComenziActive() {
+        return comandaService.getIdMeseCuComenziActive();
     }
 }

@@ -6,9 +6,10 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.List;
 
 import com.restaurant.dto.ComandaDto;
-
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -92,5 +93,30 @@ public class ComandaApi {
         }
 
         return objectMapper.readValue(json, ComandaDto.class);
+    }
+
+    public List<Long> getMeseCuComenziActive()
+            throws IOException, InterruptedException {
+
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create(URL_COMENZI + "mese-active"))
+                .GET()
+                .build();
+
+        HttpResponse<String> response = httpClient.send(
+                request,
+                HttpResponse.BodyHandlers.ofString()
+        );
+
+        if (response.statusCode() != 200) {
+                throw new IOException(
+                        "Nu s-au putut încărca mesele cu comenzi active."
+                );
+        }
+
+        return objectMapper.readValue(
+                response.body(),
+                new TypeReference<List<Long>>() {}
+        );
     }
 }

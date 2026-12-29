@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
+import java.util.List;
 
 public interface ComandaRepository extends JpaRepository<Comanda, Long> {
 
@@ -45,4 +46,13 @@ public interface ComandaRepository extends JpaRepository<Comanda, Long> {
 
     boolean existsByMasaIdAndStatus(Long masaId, StatusComanda status);
     
+    @Query("""
+        SELECT DISTINCT c.masa.id
+        FROM Comanda c
+        WHERE c.status = :status
+        AND c.masa IS NOT NULL
+    """)
+    List<Long> findMeseCuComenziActive(
+            @Param("status") StatusComanda status
+    );
 }

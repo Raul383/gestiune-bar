@@ -12,6 +12,9 @@ import com.restaurant.constants.ConstantsMese;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.input.MouseEvent;
 
+import java.util.Set;
+
+
 
 public final class CanvasMouseHandler implements ConstantsMese{
 
@@ -32,6 +35,8 @@ public final class CanvasMouseHandler implements ConstantsMese{
     private boolean dragging;
 
     private boolean moveEnabled = true;
+
+    private Set<Long> meseCuComenziActive = Set.of();
 
     // Constructor privat
     private CanvasMouseHandler() {
@@ -164,8 +169,13 @@ public final class CanvasMouseHandler implements ConstantsMese{
             restaurantTransform,
             elementSelectat,
             elementGhost,
+            meseCuComenziActive,
             CanvasMouseHandler.RESTAURANT_MARGIN
         );
+    }
+
+    public void setMeseCuComenziActive(Set<Long> ids) {
+        this.meseCuComenziActive = ids;
     }
 
 }

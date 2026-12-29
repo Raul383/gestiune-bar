@@ -33,4 +33,14 @@ public class MasaController {
             @RequestBody List<MasaConfiguratieRequest> configuratii) {
         masaService.salveazaConfiguratii(configuratii);
     }
+
+    @PutMapping("/{id}/nume")
+    public void actualizeazaNume(
+            @PathVariable Long id,
+            @RequestBody NumeMasaRequest request) {
+
+        masaService.actualizeazaNume(id, request.nume());
+    }
+
+    public record NumeMasaRequest(String nume) {}
 }

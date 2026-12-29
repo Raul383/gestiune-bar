@@ -7,13 +7,14 @@ import com.restaurant.model.Shape;
 import com.restaurant.model.Circle;
 import com.restaurant.model.Rectangle;
 import com.restaurant.model.Point;
+import com.restaurant.dto.MasaDto;
 
 import java.util.List;
 
 public class MeseController {
 
     public int incarcaMese(
-            List<MeseApi.MasaDto> meseDto,
+            List<MasaDto> meseDto,
             HartaRestaurant hartaRestaurant) {
 
         if (meseDto == null || hartaRestaurant == null) {
@@ -22,7 +23,7 @@ public class MeseController {
 
         int numarMeseAdaugate = 0;
 
-        for (MeseApi.MasaDto dto : meseDto) {
+        for (MasaDto dto : meseDto) {
 
             Shape masa = creeazaMasa(dto);
 
@@ -34,6 +35,7 @@ public class MeseController {
             }
 
             masa.setId(dto.id());
+            masa.setNume(dto.nume());
 
             if (hartaRestaurant.addMasa(masa) == 0) {
                 numarMeseAdaugate++;
@@ -47,7 +49,7 @@ public class MeseController {
         return numarMeseAdaugate;
     }
 
-    private Shape creeazaMasa(MeseApi.MasaDto dto) {
+    private Shape creeazaMasa(MasaDto dto) {
 
         if (dto.forma() == null ||
                 dto.coordX() == null ||

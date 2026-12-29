@@ -6,12 +6,25 @@ package com.restaurant.model;
 // am schimbat din interfata in clasa abstracta
 public abstract class Shape {
     private Long id;
+
+    private String nume = null;
+
     public Long getId() {
         return id;
     }
+
+    public String getNume() {
+        return nume;
+    }
+
     public void setId(Long id) {
         this.id = id;
     }
+
+    public void setNume(String nume) {
+        this.nume = nume;
+    }
+    
     // scris 18 Nov Big 26
     public abstract boolean seSuprapune(Shape alta);
     // scris 18 Nov Big 26
