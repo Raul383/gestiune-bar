@@ -183,4 +183,10 @@ public class DashboardController {
     private void goToMeniu() throws IOException {
         App.setRoot("Meniu");
     }
+    
+    @FXML
+    private void goToRetete() throws IOException {
+        App.setRoot("InterfataRetete");
+    }
 }
+

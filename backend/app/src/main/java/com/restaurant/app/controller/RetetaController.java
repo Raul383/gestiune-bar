@@ -1,6 +1,6 @@
 package com.restaurant.app.controller;
 
-import com.restaurant.app.entity.Reteta;
+import com.restaurant.app.dto.RetetaResponse;
 import com.restaurant.app.service.RetetaService;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,24 +21,24 @@ public class RetetaController {
     private final RetetaService retetaService;
 
     @GetMapping
-    public List<Reteta> listeaza(@RequestParam(required = false) Long meniuId) {
+    public List<RetetaResponse> listeaza(@RequestParam(required = false) Long meniuId) {
         return retetaService.listeaza(meniuId);
     }
 
     @GetMapping("/{id}")
-    public Reteta detalii(@PathVariable Long id) {
+    public RetetaResponse detalii(@PathVariable Long id) {
         return retetaService.gaseste(id);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Reteta adauga(@RequestBody RetetaRequest request) {
+    public RetetaResponse adauga(@RequestBody RetetaRequest request) {
         return retetaService.adauga(request.getMeniuId(), request.getInventarId(), request.getCantitate(),
                 request.getUnitateMasura(), request.getObservatii());
     }
 
     @PutMapping("/{id}")
-    public Reteta modifica(@PathVariable Long id, @RequestBody RetetaRequest request) {
+    public RetetaResponse modifica(@PathVariable Long id, @RequestBody RetetaRequest request) {
         return retetaService.modifica(id, request.getMeniuId(), request.getInventarId(), request.getCantitate(),
                 request.getUnitateMasura(), request.getObservatii());
     }

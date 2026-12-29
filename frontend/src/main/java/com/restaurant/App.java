@@ -3,14 +3,16 @@ package com.restaurant;
 import com.restaurant.api.ApiClient;
 import com.restaurant.api.DashboardApi;
 import com.restaurant.api.FacturiApi;
-import com.restaurant.api.MeniuApi;
 import com.restaurant.api.InventarApi;
+import com.restaurant.api.MeniuApi;
 import com.restaurant.api.RapoarteApi;
+import com.restaurant.api.ReteteApi;
 import com.restaurant.controller.InterfataFacturiController;
 import com.restaurant.controller.DashboardController;
 import com.restaurant.controller.InterfataMeniuController;
 import com.restaurant.controller.InterfataInventarController;
 import com.restaurant.controller.InterfataRapoarteController;
+import com.restaurant.controller.InterfataReteteController;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -31,6 +33,7 @@ public class App extends Application {
     private static InventarApi inventarApi;
     private static MeniuApi meniuApi;
     private static RapoarteApi rapoarteApi;
+    private static ReteteApi reteteApi;
 
     @Override
     public void start(Stage stage) throws IOException {
@@ -52,6 +55,7 @@ public class App extends Application {
         inventarApi = new InventarApi(apiClient);
         meniuApi = new MeniuApi(apiClient);
         rapoarteApi = new RapoarteApi(apiClient);
+        reteteApi = new ReteteApi(apiClient);
     }
 
     public static void setRoot(String fxml) throws IOException {
@@ -82,6 +86,9 @@ public class App extends Application {
         }
         if (controller instanceof InterfataInventarController inventarController) {
             inventarController.initializeaza(inventarApi);
+        }
+        if (controller instanceof InterfataReteteController reteteController) {
+    reteteController.initializeaza(reteteApi, meniuApi, inventarApi);
         }
     }
 

@@ -1,0 +1,159 @@
+/* Căutare și listă produse */
+.retete-search {
+    -fx-pref-height: 38;
+    -fx-padding: 8 12;
+    -fx-background-color: #fdfbf8;
+    -fx-background-radius: 6;
+    -fx-border-color: #ded4ca;
+    -fx-border-radius: 6;
+    -fx-prompt-text-fill: #a29387;
+    -fx-text-fill: #3d2c22;
+}
+
+.retete-search:focused {
+    -fx-border-color: #a57453;
+}
+
+.retete-list {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 8;
+    -fx-border-color: #e6ddd4;
+    -fx-border-radius: 8;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+
+.retete-list .list-cell {
+    -fx-padding: 10 12;
+    -fx-background-color: #ffffff;
+    -fx-text-fill: #4a3b30;
+    -fx-font-size: 14px;
+    -fx-border-color: transparent transparent #f2ece6 transparent;
+}
+
+.retete-list .list-cell:odd {
+    -fx-background-color: #fdfbf8;
+}
+
+.retete-list .list-cell:filled:hover {
+    -fx-background-color: #f8eee4;
+    -fx-cursor: hand;
+}
+
+.retete-list .list-cell:filled:selected {
+    -fx-background-color: #eddbca;
+    -fx-text-fill: #3d2c22;
+    -fx-font-weight: bold;
+}
+
+/* Butoane acțiuni */
+.retete-btn-primary,
+.retete-btn-secondary,
+.retete-btn-danger {
+    -fx-padding: 10 16;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+    -fx-cursor: hand;
+}
+
+.retete-btn-primary {
+    -fx-background-color: #925e43;
+    -fx-border-color: #925e43;
+    -fx-text-fill: #ffffff;
+}
+
+.retete-btn-primary:hover {
+    -fx-background-color: #784b33;
+}
+
+.retete-btn-secondary {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #ddd0c4;
+    -fx-text-fill: #79513a;
+}
+
+.retete-btn-secondary:hover {
+    -fx-background-color: #f5ece3;
+}
+
+.retete-btn-danger {
+    -fx-background-color: #fff5f4;
+    -fx-border-color: #e4b5b0;
+    -fx-text-fill: #a13429;
+}
+
+.retete-btn-danger:hover {
+    -fx-background-color: #fde4e1;
+}
+
+.retete-btn-primary:focused,
+.retete-btn-secondary:focused,
+.retete-btn-danger:focused {
+    -fx-border-color: #c28d64;
+}
+
+/* Dialoguri (Adăugare / Editare / Confirmare / Eroare) */
+.retete-dialog {
+    -fx-background-color: #faf6f1;
+    -fx-font-family: "Segoe UI";
+}
+
+.retete-dialog .header-panel {
+    -fx-background-color: #f3eae1;
+    -fx-border-color: transparent transparent #e2d5c8 transparent;
+}
+
+.retete-dialog .header-panel .label {
+    -fx-text-fill: #3d2c22;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.retete-dialog .label {
+    -fx-text-fill: #513b2e;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+.retete-dialog .text-field,
+.retete-dialog .combo-box {
+    -fx-pref-height: 36;
+    -fx-background-color: #ffffff;
+    -fx-border-color: #ded4ca;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-text-fill: #3d2c22;
+}
+
+.retete-dialog .text-field:focused,
+.retete-dialog .combo-box:focused {
+    -fx-border-color: #925e43;
+}
+
+.retete-dialog .button {
+    -fx-padding: 8 16;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-background-color: #ffffff;
+    -fx-border-color: #ddd0c4;
+    -fx-text-fill: #79513a;
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+    -fx-cursor: hand;
+}
+
+.retete-dialog .button:hover {
+    -fx-background-color: #f5ece3;
+}
+
+.retete-dialog .button:default {
+    -fx-background-color: #925e43;
+    -fx-border-color: #925e43;
+    -fx-text-fill: #ffffff;
+}
+
+.retete-dialog .button:default:hover {
+    -fx-background-color: #784b33;
+}
