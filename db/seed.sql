@@ -207,6 +207,6 @@ INSERT INTO Risipa (inventar_id, data_risipa, cantitate, unitate_masura, motiv) 
                                                                                     (14, '2026-11-26', 0.500, 'kg', 'expirat'),
                                                                                     (15, '2026-11-27', 0.200, 'kg', 'expirat');
 
-
+INSERT INTO ConfiguratieRestaurant (id, lungime, inaltime) VALUES (1, 8.00, 12.00);
 
 COMMIT;

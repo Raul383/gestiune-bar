@@ -7,6 +7,7 @@ import com.restaurant.app.repository.MasaRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 import java.util.List;
 
@@ -61,11 +62,25 @@ public class MasaService {
 
     @Transactional
     public void salveazaConfiguratii(List<MasaConfiguratieRequest> configuratii) {
-        for (MasaConfiguratieRequest config : configuratii) {
-            Masa masa = masaRepository.findById(config.id())
-                    .orElseThrow(() -> new RuntimeException(
-                            "Masa nu exista: " + config.id()
-                    ));
+
+        List<Masa> meseActive = masaRepository.findByDeletedFalse();
+
+        List<Long> iduriPrimite = configuratii.stream()
+                .map(MasaConfiguratieRequest::id)
+                .toList();
+
+        for (Masa masa : meseActive) {
+
+            if (!iduriPrimite.contains(masa.getId())) {
+                masa.setDeleted(true);
+                masa.setDeletedAt(LocalDateTime.now());
+                continue;
+            }
+
+            MasaConfiguratieRequest config = configuratii.stream()
+                    .filter(c -> c.id().equals(masa.getId()))
+                    .findFirst()
+                    .orElseThrow();
 
             masa.setForma(config.forma());
             masa.setCoordX(config.coordX());

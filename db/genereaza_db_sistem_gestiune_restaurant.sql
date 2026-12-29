@@ -39,10 +39,56 @@ CREATE TABLE IF NOT EXISTS Mese (
                               ON UPDATE CURRENT_TIMESTAMP,
 
     PRIMARY KEY (id),
-    UNIQUE KEY uk_masa_nume (nume),
     KEY idx_mese_stare (deleted, ocupata)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ============================================================
+-- 1.5 Obstacole
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS Obstacole (
+    id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+
+    -- Geometrie
+    latime          DECIMAL(6,2),
+    lungime         DECIMAL(6,2),
+    raza            DECIMAL(6,2),
+    coord_x         DECIMAL(8,2) NOT NULL DEFAULT 0.00,
+    coord_y         DECIMAL(8,2) NOT NULL DEFAULT 0.00,
+    forma           VARCHAR(20) NOT NULL DEFAULT 'DREPTUNGHI',
+
+    -- Soft-delete
+    deleted         TINYINT(1) NOT NULL DEFAULT 0,
+    deleted_at      TIMESTAMP NULL,
+
+    -- Audit
+    created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    ON UPDATE CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (id),
+    KEY idx_obstacole_stare (deleted)
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_unicode_ci;
+    
+-- ============================================================
+-- 1.75 Configuratia Restaurantului
+-- ============================================================
+
+CREATE TABLE IF NOT EXISTS ConfiguratieRestaurant (
+    id              BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    lungime         DECIMAL(8,2) NOT NULL,
+    inaltime        DECIMAL(8,2) NOT NULL,
+    created_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+                    ON UPDATE CURRENT_TIMESTAMP,
+
+    PRIMARY KEY (id)
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_unicode_ci;
+    
 -- ============================================================
 -- 2. MENIU (nu depinde de nimic)
 -- ============================================================
@@ -297,3 +343,4 @@ CREATE TABLE IF NOT EXISTS Ciorne_Factura_Linii (
         CHECK (cantitate > 0)
 
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+

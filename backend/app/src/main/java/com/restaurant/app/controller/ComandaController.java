@@ -2,7 +2,6 @@
 package com.restaurant.app.controller;
 
 import com.restaurant.app.service.ComandaProduseService;
-import org.springframework.web.bind.annotation.PostMapping;
 import com.restaurant.app.dto.ComandaResponse;
 import com.restaurant.app.service.ComandaService;
 
@@ -67,4 +66,8 @@ public class ComandaController {
         return comandaService.getComandaActivaByMasaId(masaId);
     }
 
+    @GetMapping("/masa/{masaId}/activa")
+    public boolean areComandaActiva(@PathVariable Long masaId) {
+        return comandaService.areComandaActiva(masaId);
+    }
 }

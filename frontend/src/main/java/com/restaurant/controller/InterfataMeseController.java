@@ -16,6 +16,7 @@ import java.util.Map;
 import com.restaurant.App;
 import com.restaurant.api.InterfataMeseApi;
 import com.restaurant.api.MeseApi;
+import com.restaurant.api.ObstacoleApi;
 import com.restaurant.constants.ConstantsMese;
 import com.restaurant.model.HartaRestaurant;
 import com.restaurant.renderer.RestaurantRenderer;
@@ -28,11 +29,12 @@ import com.restaurant.utils.ToggleUtils;
 import com.restaurant.api.ApiComandaTest;
 import com.restaurant.api.CiorneApi;
 import com.restaurant.api.ComandaApi;
-import com.restaurant.api.MasaApi;
+//import com.restaurant.api.MasaApi;
 import com.restaurant.controller.ComenziController;
 import com.restaurant.controller.MeseController;
 import com.restaurant.dto.ComandaDto;
 import com.restaurant.dto.MasaConfiguratieRequest;
+import com.restaurant.dto.ObstacolConfiguratieRequest;
 import com.restaurant.model.Point;
 import com.restaurant.model.Shape;
 import com.restaurant.model.comanda.CiornaFactura;
@@ -47,6 +49,7 @@ import com.restaurant.handler.ObjectsResizeHandler;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
@@ -59,6 +62,7 @@ import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.VBox;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 
 
@@ -107,6 +111,8 @@ public class InterfataMeseController implements ConstantsMese {
     @FXML private ScrollPane menuScrollPane;
     @FXML private SplitPane mainSplitPane;
 
+    @FXML private Button btnStergeElement;
+
     private final ToggleGroup modeGroup = new ToggleGroup();
     private final ToggleGroup shapeGroup = new ToggleGroup();
     private final ToggleGroup tipGroup = new ToggleGroup();
@@ -114,9 +120,13 @@ public class InterfataMeseController implements ConstantsMese {
     private final InterfataMeseApi interfataApi = new InterfataMeseApi();
     private final MeseApi meseApi = new MeseApi();
     private final MeseController meseController = new MeseController();
+    private final ObstacoleController obstacoleController = new ObstacoleController();
+    private final ObstacoleApi obstacoleApi = new ObstacoleApi();
     private HartaRestaurant hartaRestaurant;
     private RestaurantTransform  restaurantTransform;
     private Shape elementSelectat;
+    private boolean obstacoleIncarcate = false;
+    private boolean meseIncarcate = false;
 
     private ObjectsResizeHandler resizeHandler;
 
@@ -127,9 +137,9 @@ public class InterfataMeseController implements ConstantsMese {
     @FXML
     public void initialize() {
 
-        hartaRestaurant = interfataApi.loadRestaurant();
+        //hartaRestaurant = interfataApi.loadRestaurant();
 
-
+        /*
         CanvasUtils.bindSizeToPane(restaurantCanvas, canvasPane, this::redrawRestaurant);
 
         CanvasMouseHandler.getInstance().configure(
@@ -138,13 +148,12 @@ public class InterfataMeseController implements ConstantsMese {
             null
         );
         
-        //menuDivider = mainSplitPane.getDividers().get(0);
 
         menuHandler = new MenuHandler(
-        mainSplitPane,
-        menuScrollPane,
-        btnAscundeMeniu
-);
+            mainSplitPane,
+            menuScrollPane,
+            btnAscundeMeniu
+        );
 
         resizeHandler = new ObjectsResizeHandler(
             hartaRestaurant,
@@ -171,7 +180,7 @@ public class InterfataMeseController implements ConstantsMese {
                 selecteazaElement(point);
             }
         });
-
+        */
         ButtonHandler.configureMoveLock(btnLockMove, infoLabel);
 
         ButtonHandler.configureResizeLock(
@@ -237,13 +246,121 @@ public class InterfataMeseController implements ConstantsMese {
         SliderUtils.bindValueToLabel(sliderLatime, labelLatime, "%.2f m");
 
         infoLabel.setText("Mod: Select. Alege o formă din canvas.");
-        incarcaMeseDinApi();
+        //incarcaMeseDinApi();
+        //incarcaObstacoleDinApi();
+        incarcaConfiguratieRestaurant();
     }
     
+    private void incarcaConfiguratieRestaurant() {
+
+        Task<HartaRestaurant> task = new Task<>() {
+            @Override
+            protected HartaRestaurant call() throws Exception {
+                return interfataApi.loadRestaurant();
+            }
+        };
+
+        task.setOnSucceeded(event -> {
+            hartaRestaurant = task.getValue();
+
+            configureazaHarta();
+
+            incarcaMeseDinApi();
+            incarcaObstacoleDinApi();
+        });
+
+        task.setOnFailed(event -> {
+            Throwable eroare = task.getException();
+
+            new Alert(
+                    Alert.AlertType.ERROR,
+                    "Nu s-a putut încărca configurația restaurantului: "
+                            + eroare.getMessage()
+            ).showAndWait();
+        });
+
+        Thread thread = new Thread(task);
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void configureazaHarta() {
+
+        CanvasUtils.bindSizeToPane(
+                restaurantCanvas,
+                canvasPane,
+                this::redrawRestaurant
+        );
+
+        CanvasMouseHandler.getInstance().configure(
+                restaurantCanvas,
+                hartaRestaurant,
+                null
+        );
+
+        resizeHandler = new ObjectsResizeHandler(
+                hartaRestaurant,
+                this::redrawRestaurant
+        );
+
+        resizeHandler.configure(
+                sliderRazaResize,
+                sliderLungimeResize,
+                sliderLatimeResize
+        );
+
+        restaurantCanvas.setOnMouseClicked(event -> {
+            if (restaurantTransform == null) return;
+
+            Point point = restaurantTransform.pixelsToMeters(
+                    event.getX(),
+                    event.getY()
+            );
+
+            if (btnDraw.isSelected()) {
+                adaugaElement(point);
+            } else if (btnSelect.isSelected()) {
+                selecteazaElement(point);
+            }
+        });
+    }
 
     @FXML
     private void backToDashboard() throws IOException {
         App.setRoot("Dashboard");
+    }
+
+    @FXML
+    private void stergeElementSelectat() {
+
+        if (elementSelectat == null) return;
+
+        Alert confirmare = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmare.setTitle("Ștergere element");
+        confirmare.setHeaderText("Ești sigur că vrei să ștergi acest element?");
+        confirmare.setContentText(
+                "Elementul va fi eliminat de pe hartă și din baza de date la următoarea salvare."
+        );
+
+        if (confirmare.showAndWait().orElse(null) != ButtonType.OK) return;
+
+        if (hartaRestaurant.getMese().contains(elementSelectat)) {
+            hartaRestaurant.getMese().remove(elementSelectat);
+            infoLabel.setText("Masa a fost eliminată de pe hartă.");
+
+        } else if (hartaRestaurant.getObstacole().contains(elementSelectat)) {
+            hartaRestaurant.getObstacole().remove(elementSelectat);
+            infoLabel.setText("Obstacolul a fost eliminat de pe hartă.");
+
+        } else {
+            return;
+        }
+
+        elementSelectat = null;
+        resizeHandler.setElementSelectat(null);
+        btnStergeElement.setDisable(true);
+
+        redrawRestaurant();
     }
 
     // metoda scrisa 28 Nov Big 26
@@ -276,57 +393,93 @@ public class InterfataMeseController implements ConstantsMese {
         if (forma == null) return;
 
         if (tipGroup.getSelectedToggle() == radioObstacol) {
-            adaugaInRestaurant(forma);
-            redrawRestaurant();
+
+            Task<ObstacoleApi.ObstacolDto> task = new Task<>() {
+                @Override
+                protected ObstacoleApi.ObstacolDto call() throws Exception {
+                    return obstacoleApi.creeazaObstacolNou();
+                }
+            };
+
+            task.setOnSucceeded(e -> {
+                forma.setId(task.getValue().id());
+                adaugaInRestaurant(forma);
+                redrawRestaurant();
+            });
+
+            task.setOnFailed(e ->
+                new Alert(Alert.AlertType.ERROR,
+                    "Nu s-a putut crea obstacolul: "
+                            + task.getException().getMessage()
+                ).showAndWait()
+            );
+
+            Thread thread = new Thread(task);
+            thread.setDaemon(true);
+            thread.start();
+
             return;
+        } else if (tipGroup.getSelectedToggle() == radioMasa) {
+            Task<MeseApi.MasaDto> task = new Task<>() {
+                @Override
+                protected MeseApi.MasaDto call() throws Exception {
+                    return meseApi.creeazaMasaNoua();
+                }
+            };
+
+            task.setOnSucceeded(e -> {
+                forma.setId(task.getValue().id());
+                adaugaInRestaurant(forma);
+                redrawRestaurant();
+            });
+
+            task.setOnFailed(e ->
+                new Alert(Alert.AlertType.ERROR,
+                    "Nu s-a putut crea masa: " + task.getException().getMessage()
+                ).showAndWait()
+            );
+
+            Thread thread = new Thread(task);
+            thread.setDaemon(true);
+            thread.start();
+        } else {
+            System.out.println("Ai apasat cand nici un radio nu e activat ceea ce ar trebui sa fie imposibil");
         }
-
-        Task<MeseApi.MasaDto> task = new Task<>() {
-            @Override
-            protected MeseApi.MasaDto call() throws Exception {
-                return new MasaApi().creeazaMasaNoua();
-            }
-        };
-
-        task.setOnSucceeded(e -> {
-            forma.setId(task.getValue().id());
-            adaugaInRestaurant(forma);
-            redrawRestaurant();
-        });
-
-        task.setOnFailed(e ->
-            new Alert(Alert.AlertType.ERROR,
-                "Nu s-a putut crea masa: " + task.getException().getMessage()
-            ).showAndWait()
-        );
-
-        Thread thread = new Thread(task);
-        thread.setDaemon(true);
-        thread.start();
     }
 
     @FXML
     private void salveazaMese() {
-        List<MasaConfiguratieRequest> configuratii = creeazaConfiguratii();
+
+        if (!meseIncarcate || !obstacoleIncarcate) {
+            new Alert(
+                    Alert.AlertType.ERROR,
+                    "Mesele sau obstacolele nu au fost încărcate. Salvarea a fost anulată."
+            ).showAndWait();
+            return;
+        }
+
+        List<MasaConfiguratieRequest> configuratiiMese = creeazaConfiguratii();
+        List<ObstacolConfiguratieRequest> configuratiiObstacole =
+                creeazaConfiguratiiObstacole();
 
         Task<Void> task = new Task<>() {
             @Override
             protected Void call() throws Exception {
-                new MasaApi().salveazaConfiguratii(configuratii);
+                meseApi.salveazaConfiguratii(configuratiiMese);
+                obstacoleApi.salveazaConfiguratii(configuratiiObstacole);
                 return null;
             }
         };
 
-        task.setOnSucceeded(e ->
-                new Alert(Alert.AlertType.INFORMATION,
-                        "Mesele au fost salvate cu succes!").showAndWait()
-        );
+        task.setOnSucceeded(e -> new Alert(
+                Alert.AlertType.INFORMATION,
+                "Mesele și obstacolele au fost salvate cu succes!"
+        ).showAndWait());
 
-        task.setOnFailed(e ->
-                new Alert(Alert.AlertType.ERROR,
-                        "Eroare la salvare: " + task.getException().getMessage()
-                ).showAndWait()
-        );
+        task.setOnFailed(e -> new Alert(
+                Alert.AlertType.ERROR,
+                "Eroare la salvare: " + task.getException().getMessage()
+        ).showAndWait());
 
         Thread thread = new Thread(task);
         thread.setDaemon(true);
@@ -379,6 +532,8 @@ public class InterfataMeseController implements ConstantsMese {
             point.getY()
         );
 
+        btnStergeElement.setDisable(elementSelectat == null);
+
         resizeHandler.setElementSelectat(elementSelectat);
 
         resizeHandler.actualizeazaVizibilitateRedimensionare(elementSelectat, resizeOptionsPanel, resizeCircleParams, resizeRectangleParams);
@@ -428,7 +583,7 @@ public class InterfataMeseController implements ConstantsMese {
     @FXML
     private void verificaComanda() {
 
-        if (elementSelectat == null || elementSelectat.getId() == null) {
+        if (elementSelectat == null ||  !hartaRestaurant.getMese().contains(elementSelectat) || elementSelectat.getId() == null) {
             System.out.println("Nu este selectată o masă validă.");
             return;
         }
@@ -530,8 +685,105 @@ public class InterfataMeseController implements ConstantsMese {
     }
 
 
-    private void incarcaMeseDinApi() {
+    @FXML
+    private void redimensioneazaRestaurant() {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/com/restaurant/interfaces/ConfiguratieRestaurant.fxml")
+            );
 
+            Parent root = loader.load();
+
+            ConfiguratieRestaurantController controller =
+                    loader.getController();
+
+            controller.seteazaDimensiuni(
+                    hartaRestaurant.getLungime(),
+                    hartaRestaurant.getInaltime()
+            );
+
+            Stage stage = new Stage();
+            stage.setTitle("Configurație restaurant");
+            stage.setScene(new Scene(root));
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.showAndWait();
+
+            if (!controller.isConfirmat()) {
+                return;
+            }
+
+            double lungimeNoua = controller.getLungime();
+            double inaltimeNoua = controller.getInaltime();
+
+            List<Shape> elementeIesite = hartaRestaurant.elementeInAfara(
+                    lungimeNoua,
+                    inaltimeNoua
+            );
+
+            try {
+                for (Shape element : elementeIesite) {
+                    if (hartaRestaurant.getMese().contains(element)
+                            && element.getId() != null
+                            && interfataApi.areComandaActiva(element.getId())) {
+
+                        new Alert(
+                                Alert.AlertType.WARNING,
+                                "Redimensionarea nu este posibilă. Masa "
+                                        + element.getId()
+                                        + " are o comandă activă."
+                        ).showAndWait();
+
+                        return;
+                    }
+                }
+
+
+                interfataApi.salveazaConfiguratie(lungimeNoua, inaltimeNoua);
+
+
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+
+                new Alert(
+                        Alert.AlertType.ERROR,
+                        "Operația a fost întreruptă."
+                ).showAndWait();
+
+                return;
+
+            } catch (IOException e) {
+                new Alert(
+                        Alert.AlertType.ERROR,
+                        "Eroare la comunicarea cu serverul: " + e.getMessage()
+                ).showAndWait();
+
+                return;
+            }
+
+            List<Shape> eliminate = hartaRestaurant.setRestaurantDimensionsSoft(
+                    lungimeNoua,
+                    inaltimeNoua
+            );
+
+            redrawRestaurant();
+
+            infoLabel.setText(
+                    "Restaurantul a fost redimensionat. "
+                            + eliminate.size()
+                            + " elemente au fost eliminate de pe hartă."
+            );
+
+        } catch (IOException e) {
+            new Alert(
+                    Alert.AlertType.ERROR,
+                    "Nu s-a putut deschide fereastra: " + e.getMessage()
+            ).showAndWait();
+        }
+    }
+
+
+    private void incarcaMeseDinApi() {
+        meseIncarcate = false;
         Task<List<MeseApi.MasaDto>> task = new Task<>() {
             @Override
             protected List<MeseApi.MasaDto> call() throws Exception {
@@ -546,6 +798,7 @@ public class InterfataMeseController implements ConstantsMese {
                     task.getValue(),
                     hartaRestaurant
             );
+            meseIncarcate = true;
 
             infoLabel.setText(
                     "Au fost încărcate " + numarMese + " mese."
@@ -555,6 +808,7 @@ public class InterfataMeseController implements ConstantsMese {
         });
 
         task.setOnFailed(event -> {
+            meseIncarcate = false;
             infoLabel.setText("Eroare la încărcarea meselor.");
 
             Throwable eroare = task.getException();
@@ -568,11 +822,50 @@ public class InterfataMeseController implements ConstantsMese {
         thread.start();
     }
 
+    private void incarcaObstacoleDinApi() {
+        obstacoleIncarcate = false;
+
+        Task<List<ObstacoleApi.ObstacolDto>> task = new Task<>() {
+            @Override
+            protected List<ObstacoleApi.ObstacolDto> call() throws Exception {
+                return obstacoleApi.getObstacole();
+            }
+        };
+
+        task.setOnSucceeded(event -> {
+            int numarObstacole = obstacoleController.incarcaObstacole(
+                    task.getValue(),
+                    hartaRestaurant
+            );
+
+            obstacoleIncarcate = true;
+
+            infoLabel.setText(
+                    "Au fost încărcate " + numarObstacole + " obstacole."
+            );
+
+            redrawRestaurant();
+        });
+
+        task.setOnFailed(event -> {
+            obstacoleIncarcate = false;
+            infoLabel.setText("Eroare la încărcarea obstacolelor.");
+            task.getException().printStackTrace();
+        });
+
+        Thread thread = new Thread(task);
+        thread.setDaemon(true);
+        thread.start();
+    }
+
     private List<MasaConfiguratieRequest> creeazaConfiguratii() {
         List<MasaConfiguratieRequest> configuratii = new ArrayList<>();
 
         for (Shape forma : hartaRestaurant.getMese()) {
             if (forma instanceof Circle cerc) {
+                if (cerc.getRadius() < 0.1) {
+                    continue;
+                }
                 configuratii.add(new MasaConfiguratieRequest(
                         cerc.getId(),
                         "CERC",
@@ -583,6 +876,9 @@ public class InterfataMeseController implements ConstantsMese {
                         BigDecimal.valueOf(cerc.getRadius())
                 ));
             } else if (forma instanceof Rectangle dreptunghi) {
+                if (dreptunghi.getWidth() < 0.1 || dreptunghi.getLength() < 0.1) {
+                    continue;
+                }
                 configuratii.add(new MasaConfiguratieRequest(
                         dreptunghi.getId(),
                         "DREPTUNGHI",
@@ -598,5 +894,40 @@ public class InterfataMeseController implements ConstantsMese {
         return configuratii;
     }
 
+    private List<ObstacolConfiguratieRequest> creeazaConfiguratiiObstacole() {
+
+        List<ObstacolConfiguratieRequest> configuratii = new ArrayList<>();
+
+        for (Shape forma : hartaRestaurant.getObstacole()) {
+
+            if (forma instanceof Circle cerc) {
+                if (cerc.getRadius() < 0.1) continue;
+
+                configuratii.add(new ObstacolConfiguratieRequest(
+                        cerc.getId(), "CERC",
+                        BigDecimal.valueOf(cerc.getX()),
+                        BigDecimal.valueOf(cerc.getY()),
+                        BigDecimal.ZERO,
+                        BigDecimal.ZERO,
+                        BigDecimal.valueOf(cerc.getRadius())
+                ));
+
+            } else if (forma instanceof Rectangle dreptunghi) {
+                if (dreptunghi.getWidth() < 0.1 ||
+                        dreptunghi.getLength() < 0.1) continue;
+
+                configuratii.add(new ObstacolConfiguratieRequest(
+                        dreptunghi.getId(), "DREPTUNGHI",
+                        BigDecimal.valueOf(dreptunghi.getXMin()),
+                        BigDecimal.valueOf(dreptunghi.getYMin()),
+                        BigDecimal.valueOf(dreptunghi.getWidth()),
+                        BigDecimal.valueOf(dreptunghi.getLength()),
+                        BigDecimal.ZERO
+                ));
+            }
+        }
+
+        return configuratii;
+    }
 
 }

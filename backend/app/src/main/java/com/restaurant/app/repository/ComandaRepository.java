@@ -42,5 +42,7 @@ public interface ComandaRepository extends JpaRepository<Comanda, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT c FROM Comanda c WHERE c.id = :id")
     Optional<Comanda> findByIdForUpdate(@Param("id") Long id);
+
+    boolean existsByMasaIdAndStatus(Long masaId, StatusComanda status);
     
 }

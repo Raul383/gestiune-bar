@@ -371,9 +371,12 @@ public class HartaRestaurant {
             throw new IllegalArgumentException("Dimensiunile trebuie să fie pozitive și finite");
         }
 
+        List<Shape> elementeIesite = elementeInAfara(l, w);
+
         this.lungime = l;
         this.inaltime = w;
-        return popToate(elementeInAfara(l, w));
+        
+        return popToate(elementeIesite);
     }
 
     // metoda pentru a modifica dimensiunile restaurantului hard (distruge fara a se mai gandi in spate)

@@ -165,4 +165,12 @@ public class ComandaService {
                 totalCuTva
         );
     }
+
+    @Transactional(readOnly = true)
+    public boolean areComandaActiva(Long masaId) {
+        return comandaRepository.existsByMasaIdAndStatus(
+                masaId,
+                StatusComanda.deschisa
+        );
+    }
 }
