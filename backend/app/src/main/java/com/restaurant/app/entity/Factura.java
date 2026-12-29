@@ -8,6 +8,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.hibernate.annotations.CreationTimestamp;
+
 @Entity
 @Table(
     name = "Facturi",
@@ -39,7 +41,8 @@ public class Factura {
     @Column(nullable = false, length = 30)
     private String numar;
 
-    @Column(name = "data_emiterii", insertable = false)
+    @CreationTimestamp
+    @Column(name = "data_emiterii", updatable = false)
     private LocalDateTime dataEmiterii;
 
     @Column(name = "data_prestarii")

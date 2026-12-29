@@ -1,6 +1,7 @@
 
 package com.restaurant.app.controller;
 
+import com.restaurant.app.dto.MasaConfiguratieRequest;
 import com.restaurant.app.entity.Masa;
 import com.restaurant.app.service.MasaService;
 import org.springframework.web.bind.annotation.*;
@@ -20,5 +21,16 @@ public class MasaController {
     @GetMapping
     public List<Masa> getMeseActive() {
         return masaService.getMeseActive();
+    }
+
+    @PostMapping("/noua")
+    public Masa creeazaMasaNoua() {
+        return masaService.creeazaMasaNoua();
+    }
+
+    @PutMapping("/configuratii")
+    public void salveazaConfiguratii(
+            @RequestBody List<MasaConfiguratieRequest> configuratii) {
+        masaService.salveazaConfiguratii(configuratii);
     }
 }

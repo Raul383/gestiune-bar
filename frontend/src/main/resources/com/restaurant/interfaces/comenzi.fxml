@@ -31,11 +31,11 @@
 
             <Button text="Adaugă produse"
                     onAction="#adaugaProduse"
-                    styleClass="primary-button"/>
+                    styleClass="secondary-button"/>
 
             <Button text="Salvează facturile"
                     onAction="#salveazaFacturi"
-                    styleClass="primary-button"/>
+                    styleClass="secondary-button"/>
         </HBox>
     </top>
 

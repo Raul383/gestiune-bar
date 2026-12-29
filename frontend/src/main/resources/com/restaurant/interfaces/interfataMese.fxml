@@ -66,7 +66,7 @@
                                 <Tooltip text="Schemă Restaurant"/>
                             </tooltip>
                         </Button>
-                        <Button fx:id="btnSave" focusTraversable="false" minWidth="35.0" prefWidth="60" text="🗁">
+                        <Button fx:id="btnSave" focusTraversable="false" minWidth="35.0" prefWidth="60" text="🗁"  onAction="#salveazaMese">
                             <tooltip>
                                 <Tooltip text="Salvează Schema"/>
                             </tooltip>

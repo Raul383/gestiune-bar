@@ -180,3 +180,14 @@
     -fx-padding: 9px 16px;
     -fx-cursor: hand;
 }
+
+/* Hover */
+.secondary-button:hover{
+    -fx-background-color: #c6a487;
+    -fx-text-fill: #38281d;
+}
+
+/* Apăsare */
+.secondary-button:pressed {
+    -fx-background-color: #d3b092;
+}

@@ -18,4 +18,16 @@ public interface MasaRepository extends JpaRepository<Masa, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT m FROM Masa m WHERE m.id = :id")
     Optional<Masa> findByIdForUpdate(@Param("id") Long id);
+    
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+        SELECT m
+        FROM Masa m
+        WHERE m.deleted = true
+        ORDER BY m.id ASC
+    """)
+    List<Masa> findMeseSterseForUpdate();
+        
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Masa> findFirstByDeletedTrueOrderByIdAsc();
 }

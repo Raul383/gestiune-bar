@@ -36,6 +36,13 @@ public class FacturiApi {
         return apiClient.GET("/api/facturi/" + id, tipRaspuns);
     }
 
+    // Salvează factura împreună cu produsele sale
+    public CompletableFuture<Factura> salveazaFactura(Factura factura) {
+        TypeReference<Factura> tipRaspuns = new TypeReference<Factura>() {};
+
+        return apiClient.POST("/api/facturi", factura, tipRaspuns);
+    }
+
     private void adaugaParametru(
             Map<String, String> parametri, String nume, Object valoare) {
         if (valoare != null) {
