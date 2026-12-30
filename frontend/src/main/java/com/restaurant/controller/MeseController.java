@@ -1,12 +1,10 @@
 
 package com.restaurant.controller;
 
-import com.restaurant.api.MeseApi;
 import com.restaurant.model.HartaRestaurant;
 import com.restaurant.model.Shape;
 import com.restaurant.model.Circle;
 import com.restaurant.model.Rectangle;
-import com.restaurant.model.Point;
 import com.restaurant.dto.MasaDto;
 
 import java.util.List;

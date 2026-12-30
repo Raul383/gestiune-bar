@@ -6,11 +6,6 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.control.ToggleButton;
 
-import javafx.application.Platform;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.control.SplitPane;
-import javafx.scene.control.ToggleButton;
-import com.restaurant.handler.ObjectsResizeHandler;
 
 public class ButtonHandler {
 
@@ -51,26 +46,31 @@ public class ButtonHandler {
             ToggleButton button,
             Label infoLabel) {
 
+        button.setSelected(true);
+
         ButtonUtils.bindToggleButton(
                 button,
                 "🔒",
                 "🔓",
                 () -> {
                     CanvasMouseHandler.getInstance().setMoveEnabled(false);
-                    infoLabel.setText("Mutarea este activată.");
+                    infoLabel.setText("Mutarea este blocată.");
                 },
                 () -> {
                     CanvasMouseHandler.getInstance().setMoveEnabled(true);
-                    infoLabel.setText("Mutarea este blocată.");
+                    infoLabel.setText("Mutarea este activată.");
                 }
         );
-    }
 
+        CanvasMouseHandler.getInstance().setMoveEnabled(false);
+    }
+/*
     public static void configureResizeLock(
             ToggleButton button,
             Label infoLabel,
             ObjectsResizeHandler resizeHandler) {
 
+        
         ButtonUtils.bindToggleButton(
             button,
             "🔒",
@@ -84,5 +84,29 @@ public class ButtonHandler {
                 infoLabel.setText("Redimensionarea este activată.");
             }
         );
+    }
+*/
+    public static void configureResizeLock(
+        ToggleButton button,
+        Label infoLabel,
+        ObjectsResizeHandler resizeHandler) {
+
+        button.setSelected(true);
+
+        ButtonUtils.bindToggleButton(
+                button,
+                "🔒",
+                "🔓",
+                () -> {
+                    resizeHandler.setResizeEnabled(false);
+                    infoLabel.setText("Redimensionarea este blocată.");
+                },
+                () -> {
+                    resizeHandler.setResizeEnabled(true);
+                    infoLabel.setText("Redimensionarea este activată.");
+                }
+        );
+
+        resizeHandler.setResizeEnabled(false);
     }
 }

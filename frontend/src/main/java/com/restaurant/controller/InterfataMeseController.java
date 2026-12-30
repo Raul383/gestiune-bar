@@ -135,10 +135,6 @@ public class InterfataMeseController implements ConstantsMese {
         
         ButtonHandler.configureMoveLock(btnLockMove, infoLabel);
 
-        ButtonHandler.configureResizeLock(
-            btnLockResize, infoLabel, resizeHandler
-        );
-
         ButtonHandler.configureDrawingLock(btnLockDrawing, btnCircle, btnRectangle, sliderRaza, sliderLungime, sliderLatime, infoLabel);
 
         // Grupăm butoanele Select și Draw ca să fie mutual exclusive
@@ -243,6 +239,10 @@ public class InterfataMeseController implements ConstantsMese {
                 sliderRazaResize,
                 sliderLungimeResize,
                 sliderLatimeResize
+        );
+
+        ButtonHandler.configureResizeLock(
+            btnLockResize, infoLabel, resizeHandler
         );
 
         restaurantCanvas.setOnMouseClicked(event -> {

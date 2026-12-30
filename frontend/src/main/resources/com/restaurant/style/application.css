@@ -157,3 +157,41 @@
     -fx-pref-width: 260;
 }
 .meniu-search:focused { -fx-border-color: #8a6144; }
+
+/* Ce mai faci rege?*/
+/* Cum mai îi vremea la tine? Veizi ca am adăugat ca bara de scroll să fie colorată,
+    de vrei o poți schimba, dar după devine concernul tău (Separation of concerns).*/
+
+/* Bara de scroll verticală și orizontală */
+.scroll-bar:vertical,
+.scroll-bar:horizontal {
+    -fx-background-color: #f1eae2;
+    -fx-background-radius: 8px;
+    -fx-padding: 2px;
+}
+
+/* Cursorul barei de scroll */
+.scroll-bar .thumb {
+    -fx-background-color: #c6a487;
+    -fx-background-radius: 8px;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: #b78f70;
+}
+
+.scroll-bar .thumb:pressed {
+    -fx-background-color: #a57c5e;
+}
+
+/* Săgețile barei de scroll */
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 4px;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-background-color: #8a6144;
+}

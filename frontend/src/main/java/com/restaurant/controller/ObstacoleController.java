@@ -1,6 +1,5 @@
 package com.restaurant.controller;
 
-import com.restaurant.api.ObstacoleApi;
 import com.restaurant.model.HartaRestaurant;
 import com.restaurant.model.Shape;
 import com.restaurant.model.Circle;

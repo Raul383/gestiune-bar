@@ -1,7 +1,6 @@
 package com.restaurant.controller;
 
 import com.restaurant.api.ApiClient;
-import com.restaurant.api.ComandaApi;
 import com.restaurant.api.FacturiApi;
 import com.restaurant.api.MeniuApi;
 import java.util.concurrent.Callable;
@@ -9,15 +8,16 @@ import java.util.function.Consumer;
 import com.restaurant.api.CiorneApi;
 import com.restaurant.dto.CiornaFacturaLinieRequestDto;
 import com.restaurant.dto.CiornaFacturaRequestDto;
+import com.restaurant.handler.CiorneHandler;
 import com.restaurant.handler.DragAndDropHandler;
+import com.restaurant.handler.FacturareHandler;
+import com.restaurant.handler.RezultatIncarcareCiorne;
 import com.restaurant.model.comanda.CiornaFactura;
-import com.restaurant.model.comanda.CiornaFacturaLinie;
 import com.restaurant.model.comanda.Comanda;
 import com.restaurant.model.comanda.ProdusComanda;
 import com.restaurant.renderer.comanda.ProdusListCell;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 
 import javafx.application.Platform;
 import javafx.collections.FXCollections;
@@ -35,7 +35,6 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ToggleButton;
-import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -45,11 +44,9 @@ import javafx.scene.Node;
 
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javafx.application.Platform;
 
 public class ComenziController {
 
@@ -66,10 +63,12 @@ public class ComenziController {
     private ToggleButton toggleSplit;
 
     private final DragAndDropHandler dragAndDropHandler = new DragAndDropHandler();
+    private final CiorneHandler ciorneHandler = new CiorneHandler();
+
 
     private final FacturiApi facturiApi = new FacturiApi(new ApiClient());
     private final CiorneApi ciorneApi = new CiorneApi();
-
+    private final FacturareHandler facturareHandler = new FacturareHandler(ciorneApi, facturiApi);
     private int numarFacturi = 0;
 
     private Scene scenaMese;
@@ -106,6 +105,164 @@ public class ComenziController {
         adaugaFactura();
     }
 
+    @FXML
+    private void adaugaFactura() {
+        numarFacturi++;
+        creeazaFactura(numarFacturi);
+    }
+
+    /** Salveaza ciornele, apoi deschide meniul pentru comanda curenta. */
+    @FXML
+    private void adaugaProduse() {
+        if (comandaId == null || navigareInCurs) return;
+
+        List<CiornaFacturaRequestDto> ciorne;
+        try {
+            ciorne = construiesteCerereCiorne();
+        } catch (RuntimeException e) {
+            afiseazaEroareSalvare(e.getMessage());
+            return;
+        }
+
+        ruleaza(() -> {
+            ciorneApi.salveazaCiorne(comandaId, ciorne);
+            return null;
+        }, nimic -> deschideMeniu());
+    }
+
+    @FXML
+    private void inapoiLaMese() {
+        if (scenaMese == null || comandaId == null || navigareInCurs) {
+            return;
+        }
+
+        List<CiornaFacturaRequestDto> ciorne;
+
+        try {
+            ciorne = construiesteCerereCiorne();
+        } catch (RuntimeException e) {
+            afiseazaEroareSalvare(e.getMessage());
+            return;
+        }
+
+        ruleaza(() -> {
+            ciorneApi.salveazaCiorne(comandaId, ciorne);
+            return null;
+        }, nimic -> {
+            Stage stage = (Stage) listaComanda.getScene().getWindow();
+
+            double latime = stage.getWidth();
+            double inaltime = stage.getHeight();
+
+            stage.setScene(scenaMese);
+            stage.setWidth(latime);
+            stage.setHeight(inaltime);
+        });
+    }
+
+    @FXML
+    private void salveazaFacturi() {
+
+        if (!listaComanda.getItems().isEmpty()) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Facturi incomplete");
+            alert.setHeaderText("Nu toate produsele au fost repartizate.");
+            alert.setContentText(
+                    "Mai există produse care trebuie alocate facturilor."
+            );
+            alert.showAndWait();
+            return;
+        }
+
+        Alert confirmare = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmare.setTitle("Confirmare salvare");
+        confirmare.setHeaderText("Finalizezi facturarea?");
+        confirmare.setContentText(
+                "Facturile vor fi salvate definitiv, iar comanda va fi închisă."
+        );
+
+        if (confirmare.showAndWait().orElse(ButtonType.CANCEL)
+                != ButtonType.OK) {
+            return;
+        }
+
+        List<CiornaFacturaRequestDto> ciorne =
+                construiesteCerereCiorne();
+
+        facturareHandler.finalizeazaComanda(comandaId, ciorne)
+                .whenComplete((raspuns, eroare) ->
+                        Platform.runLater(() -> {
+
+                            if (eroare != null) {
+                                Alert alert = new Alert(Alert.AlertType.ERROR);
+                                alert.setTitle("Eroare la salvare");
+                                alert.setHeaderText(
+                                        "Facturile nu au putut fi salvate."
+                                );
+                                alert.setContentText(eroare.getMessage());
+                                alert.showAndWait();
+
+                                eroare.printStackTrace();
+                                return;
+                            }
+
+                            Stage stage = (Stage) listaComanda
+                                    .getScene().getWindow();
+
+                            double latime = stage.getWidth();
+                            double inaltime = stage.getHeight();
+
+                            stage.setScene(scenaMese);
+                            stage.setWidth(latime);
+                            stage.setHeight(inaltime);
+
+                            if (laFinalizareCuSucces != null) {
+                                laFinalizareCuSucces.run();
+                            }
+                        })
+                );
+    }
+
+    public void incarcaCiorne(List<CiornaFactura> ciorne) {
+
+        listaComanda.getItems().setAll(produseComandaInitiale);
+        containerFacturi.getChildren().clear();
+
+        RezultatIncarcareCiorne rezultat =
+                ciorneHandler.reconstruiesteCiorne(
+                        produseComandaInitiale,
+                        ciorne
+                );
+
+        numarFacturi = rezultat.getNumarMaximFactura();
+
+        if (ciorne == null || ciorne.isEmpty()) {
+            adaugaFactura();
+        } else {
+            for (Map.Entry<Integer, List<ProdusComanda>> entry
+                    : rezultat.getProdusePeFacturi().entrySet()) {
+
+                ObservableList<ProdusComanda> produseFactura =
+                        creeazaFactura(entry.getKey());
+
+                produseFactura.addAll(entry.getValue());
+            }
+        }
+
+        listaComanda.getItems().setAll(
+                rezultat.getProduseRamase()
+        );
+    }
+
+    public void incarcaComanda(Comanda comanda) {
+        this.comandaId = comanda.getId();
+        this.comandaCurenta = comanda;
+
+        produseComandaInitiale = List.copyOf(comanda.getProduse());
+
+        listaComanda.getItems().setAll(produseComandaInitiale);
+    }
+
     public void incarcaProduse(List<Map<String, Object>> produse) {
 
         listaComanda.getItems().clear();
@@ -128,213 +285,131 @@ public class ComenziController {
             );
         }
     }
-    /* 
-    public void incarcaComanda(Comanda comanda) {
-        listaComanda.getItems().setAll(comanda.getProduse());
-    }*/
 
-    public void incarcaComanda(Comanda comanda) {
-        this.comandaId = comanda.getId();
-        this.comandaCurenta = comanda;
-
-        produseComandaInitiale = List.copyOf(comanda.getProduse());
-
-        listaComanda.getItems().setAll(produseComandaInitiale);
+    public void setLaFinalizareCuSucces(Runnable callback) {
+        this.laFinalizareCuSucces = callback;
     }
 
-    public void incarcaCiorne(List<CiornaFactura> ciorne) {
+    public void setMasaId(Long masaId) {
+        this.masaId = masaId;
+    }
 
-        // Revenim la cantitățile originale
-        listaComanda.getItems().setAll(produseComandaInitiale);
+    public void setScenaMese(Scene scenaMese) {
+        this.scenaMese = scenaMese;
+    }
 
-        // Ștergem facturile create anterior
-        containerFacturi.getChildren().clear();
 
-        numarFacturi = 0;
+    private void afiseazaEroareSalvare(String mesaj) {
 
-        // Cantitățile disponibile pentru repartizare
-        Map<String, BigDecimal> cantitatiRamase = new HashMap<>();
+        Alert alert = new Alert(Alert.AlertType.ERROR);
 
-        for (ProdusComanda produs : produseComandaInitiale) {
-            cantitatiRamase.put(
-                    produs.getId(),
-                    produs.getCantitate()
+        alert.setTitle("Eroare la salvare");
+        alert.setHeaderText("Ciornele nu au putut fi salvate.");
+        alert.setContentText(mesaj);
+
+        alert.showAndWait();
+    }
+
+    private BigDecimal calculeazaTotal(
+            ObservableList<ProdusComanda> produse) {
+
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (ProdusComanda produs : produse) {
+            total = total.add(produs.getPret());
+        }
+
+        return total;
+    }
+
+    private void configureazaTotal(
+            ObservableList<ProdusComanda> produse,
+            Label labelTotal) {
+
+        Runnable actualizeaza = () -> {
+            BigDecimal total = calculeazaTotal(produse);
+
+            labelTotal.setText(
+                    "Total: " + total.toPlainString() + " lei"
             );
-        }
+        };
 
-        // Dacă nu există ciorne, păstrăm o factură goală
-        if (ciorne == null || ciorne.isEmpty()) {
-            adaugaFactura();
-            return;
-        }
-
-        for (CiornaFactura ciorna : ciorne) {
-
-            int numarFactura = ciorna.getNumarCiorna();
-
-            ObservableList<ProdusComanda> produseFactura =
-                    creeazaFactura(numarFactura);
-
-            numarFacturi = Math.max(numarFacturi, numarFactura);
-
-            for (CiornaFacturaLinie linie : ciorna.getLinii()) {
-
-                String produsId = String.valueOf(linie.getComandaLinieId());
-
-                BigDecimal cantitateRamasa =
-                        cantitatiRamase.get(produsId);
-
-                if (cantitateRamasa == null) {
-                    throw new IllegalStateException(
-                            "Linia " + produsId
-                            + " nu există în comanda curentă."
-                    );
-                }
-
-                BigDecimal cantitateAlocata = linie.getCantitate();
-
-                if (cantitateAlocata.compareTo(cantitateRamasa) > 0) {
-                    throw new IllegalStateException(
-                            "Cantitatea repartizată depășește cantitatea "
-                            + "comandată pentru produsul "
-                            + linie.getDenumireProdus()
-                    );
-                }
-
-                // Găsim produsul original pentru a păstra datele sale
-                ProdusComanda produsOriginal = produseComandaInitiale.stream()
-                        .filter(p -> p.getId().equals(produsId))
-                        .findFirst()
-                        .orElseThrow();
-
-                // Construim produsul repartizat pe factură
-                ProdusComanda produsFactura = new ProdusComanda(
-                        produsOriginal.getId(),
-                        produsOriginal.getMeniuId(),
-                        linie.getDenumireProdus(),
-                        produsOriginal.getCategorie(),
-                        cantitateAlocata,
-                        produsOriginal.getUnitateMasura(),
-                        linie.getPretUnitar(),
-                        linie.getCotaTva(),
-                        null,
-                        null,
-                        produsOriginal.getObservatii()
-                );
-
-                produseFactura.add(produsFactura);
-
-                // Actualizăm cantitatea rămasă
-                cantitatiRamase.put(
-                        produsId,
-                        cantitateRamasa.subtract(cantitateAlocata)
-                );
-            }
-        }
-
-        // Reconstruim lista principală cu cantitățile nerepartizate
-        listaComanda.getItems().clear();
-
-        for (ProdusComanda produs : produseComandaInitiale) {
-
-            BigDecimal cantitateRamasa =
-                    cantitatiRamase.get(produs.getId());
-
-            if (cantitateRamasa.compareTo(BigDecimal.ZERO) > 0) {
-
-                ProdusComanda produsRamas = new ProdusComanda(
-                        produs.getId(),
-                        produs.getMeniuId(),
-                        produs.getNume(),
-                        produs.getCategorie(),
-                        cantitateRamasa,
-                        produs.getUnitateMasura(),
-                        produs.getPretUnitar(),
-                        produs.getCotaTva(),
-                        null,
-                        null,
-                        produs.getObservatii()
-                );
-
-                listaComanda.getItems().add(produsRamas);
-            }
-        }
-    }
-
-    @FXML
-    private void adaugaFactura() {
-        numarFacturi++;
-        creeazaFactura(numarFacturi);
-    }
-
-        @FXML
-    private void salveazaFacturi() {
-        // Verificăm dacă au rămas produse nerepartizate.
-        if (!listaComanda.getItems().isEmpty()) {
-            Alert alert = new Alert(Alert.AlertType.WARNING);
-            alert.setTitle("Facturi incomplete");
-            alert.setHeaderText("Nu toate produsele au fost repartizate.");
-            alert.setContentText("Mai există produse care trebuie alocate facturilor.");
-            alert.showAndWait();
-            return;
-        }
-
-        Alert confirmare = new Alert(Alert.AlertType.CONFIRMATION);
-        confirmare.setTitle("Confirmare salvare");
-        confirmare.setHeaderText("Finalizezi facturarea?");
-        confirmare.setContentText(
-                "Facturile vor fi salvate definitiv, iar comanda va fi închisă."
+        produse.addListener(
+                (ListChangeListener<ProdusComanda>) change ->
+                        actualizeaza.run()
         );
 
-        if (confirmare.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
-            return;
+        actualizeaza.run();
+    }
+
+    private List<CiornaFacturaRequestDto> construiesteCerereCiorne() {
+
+        List<CiornaFacturaRequestDto> ciorne = new ArrayList<>();
+
+        for (Node nod : containerFacturi.getChildren()) {
+
+            if (!(nod instanceof VBox factura)) {
+                continue;
+            }
+
+            Integer numarFactura = (Integer) factura.getUserData();
+
+            if (numarFactura == null) {
+                throw new IllegalStateException(
+                        "O factură nu are număr atribuit."
+                );
+            }
+
+            @SuppressWarnings("unchecked")
+            ListView<ProdusComanda> listaFactura =
+                    (ListView<ProdusComanda>) factura.getChildren().get(1);
+
+            List<CiornaFacturaLinieRequestDto> linii = new ArrayList<>();
+
+            for (ProdusComanda produs : listaFactura.getItems()) {
+
+                if (produs.getId() == null) {
+                    throw new IllegalStateException(
+                            "Un produs nu are ID-ul liniei din comandă."
+                    );
+                }
+
+                linii.add(new CiornaFacturaLinieRequestDto(
+                        Long.valueOf(produs.getId()),
+                        produs.getCantitate()
+                ));
+            }
+
+            if (!linii.isEmpty()) {
+                ciorne.add(new CiornaFacturaRequestDto(
+                        numarFactura,
+                        linii
+                ));
+            }
+        }
+        return ciorne;
+    }
+
+
+    // metoda scrisa in 12 DEC BIG 26
+    private BigDecimal convertesteLaBigDecimal(Object valoare) {
+        BigDecimal rezultat;
+        rezultat = BigDecimal.ZERO;
+
+
+        try{
+            if (valoare instanceof BigDecimal) {
+                rezultat = (BigDecimal) valoare;
+            } else {
+                rezultat = new BigDecimal(valoare.toString());
+            }
+        }catch (NumberFormatException | NullPointerException e) {
+            System.err.println("Eroare la conversia valorii în BigDecimal: " + valoare);
+            e.printStackTrace();
         }
 
-        // Salvăm mai întâi ciornele actuale.
-        ruleaza(
-                () -> {
-                    ciorneApi.salveazaCiorne(
-                            comandaId,
-                            construiesteCerereCiorne()
-                    );
-                    return null;
-                },
-                rezultat -> {
-
-                    // După salvarea ciornelor, finalizăm comanda.
-                    facturiApi.finalizeazaComanda(comandaId)
-                                .whenComplete((raspuns, eroare) ->
-                                        Platform.runLater(() -> {
-                                            if (eroare != null) {
-                                                Alert alert = new Alert(Alert.AlertType.ERROR);
-                                                alert.setTitle("Eroare la salvare");
-                                                alert.setHeaderText("Facturile nu au putut fi salvate.");
-                                                alert.setContentText(eroare.getMessage());
-                                                alert.showAndWait();
-
-                                                eroare.printStackTrace();
-                                                return;
-                                            }
-
-                                            Stage stage = (Stage) listaComanda.getScene().getWindow();
-                                            double latime = stage.getWidth();
-                                            double inaltime = stage.getHeight();
-
-                                            stage.setScene(scenaMese);
-
-                                            stage.setWidth(latime);
-                                            stage.setHeight(inaltime);
-
-
-                                            if (laFinalizareCuSucces != null) {
-                                                laFinalizareCuSucces.run();
-                                            }
-                                        })
-                                );
-                }
-        );
+        return rezultat;
     }
-    
 
     private ObservableList<ProdusComanda> creeazaFactura(int numarFactura) {
 
@@ -394,102 +469,8 @@ public class ComenziController {
         return produseFactura;
     }
 
-    private void stergeFactura(
-            VBox factura,
-            ObservableList<ProdusComanda> produseFactura) {
-
-        // Returnăm produsele în lista comenzii, cu grupare după ID
-        for (ProdusComanda produs : produseFactura) {
-
-            ProdusComanda produsExistent = null;
-
-            for (ProdusComanda produsComanda : listaComanda.getItems()) {
-                if (produsComanda.getId().equals(produs.getId())) {
-                    produsExistent = produsComanda;
-                    break;
-                }
-            }
-
-            if (produsExistent != null) {
-
-                BigDecimal cantitateNoua =
-                        produsExistent.getCantitate().add(produs.getCantitate());
-
-                ProdusComanda produsActualizat = new ProdusComanda(
-                        produsExistent.getId(),
-                        produsExistent.getNume(),
-                        produsExistent.getPretUnitar(),
-                        cantitateNoua
-                );
-
-                int index = listaComanda.getItems().indexOf(produsExistent);
-                listaComanda.getItems().set(index, produsActualizat);
-
-            } else {
-                listaComanda.getItems().add(produs);
-            }
-        }
-
-        // Golim factura
-        produseFactura.clear();
-
-        // Eliminăm coloana
-        containerFacturi.getChildren().remove(factura);
-    }
-
-    private void configureazaTotal(
-            ObservableList<ProdusComanda> produse,
-            Label labelTotal) {
-
-        Runnable actualizeaza = () -> {
-            BigDecimal total = calculeazaTotal(produse);
-
-            labelTotal.setText(
-                    "Total: " + total.toPlainString() + " lei"
-            );
-        };
-
-        produse.addListener(
-                (ListChangeListener<ProdusComanda>) change ->
-                        actualizeaza.run()
-        );
-
-        actualizeaza.run();
-    }
-
-    private BigDecimal calculeazaTotal(
-            ObservableList<ProdusComanda> produse) {
-
-        BigDecimal total = BigDecimal.ZERO;
-
-        for (ProdusComanda produs : produse) {
-            total = total.add(produs.getPret());
-        }
-
-        return total;
-    }
-
-    public void setMasaId(Long masaId) {
-        this.masaId = masaId;
-    }
-
-    /** Salveaza ciornele, apoi deschide meniul pentru comanda curenta. */
-    @FXML
-    private void adaugaProduse() {
-        if (comandaId == null || navigareInCurs) return;
-
-        List<CiornaFacturaRequestDto> ciorne;
-        try {
-            ciorne = construiesteCerereCiorne();
-        } catch (RuntimeException e) {
-            afiseazaEroareSalvare(e.getMessage());
-            return;
-        }
-
-        ruleaza(() -> {
-            new CiorneApi().salveazaCiorne(comandaId, ciorne);
-            return null;
-        }, nimic -> deschideMeniu());
+    private boolean esteSplitActivat() {
+        return toggleSplit.isSelected();
     }
 
     private void deschideMeniu() {
@@ -515,18 +496,17 @@ public class ComenziController {
         }
     }
 
-    private record DateReincarcate(Comanda comanda, List<CiornaFactura> ciorne) {}
-
     private void revinoDinMeniu(Scene scena, Parent radacinaComanda) {
         if (navigareInCurs) return;
-        ruleaza(() -> {
-            Comanda comanda = new ComandaApi().getComandaActiva(masaId).toModel();
-            return new DateReincarcate(comanda, new CiorneApi().getCiorne(comanda.getId()));
-        }, date -> {
-            incarcaComanda(date.comanda());
-            incarcaCiorne(date.ciorne());
-            scena.setRoot(radacinaComanda);
-        });
+
+        ruleaza(
+                () -> facturareHandler.reincarcaDateComanda(masaId),
+                date -> {
+                    incarcaComanda(date.comanda());
+                    incarcaCiorne(date.ciorne());
+                    scena.setRoot(radacinaComanda);
+                }
+        );
     }
 
     private <T> void ruleaza(Callable<T> actiune, Consumer<T> laSucces) {
@@ -552,189 +532,18 @@ public class ComenziController {
         fir.start();
     }
 
-    public void setScenaMese(Scene scenaMese) {
-        this.scenaMese = scenaMese;
+    private void stergeFactura(
+            VBox factura,
+            ObservableList<ProdusComanda> produseFactura) {
+
+        facturareHandler.returneazaProduse(
+                listaComanda.getItems(),
+                produseFactura
+        );
+
+        produseFactura.clear();
+        containerFacturi.getChildren().remove(factura);
     }
 
-    @FXML
-    private void inapoiLaMese() {
-
-        System.out.println("ÎNAPOI:");
-        System.out.println("Controller: " + System.identityHashCode(this));
-        System.out.println("Scena: " + scenaMese);
-
-        if (scenaMese == null || comandaId == null) {
-            return;
-        }
-
-        // Colectăm ciornele din interfață
-        List<CiornaFacturaRequestDto> ciorne;
-
-        try {
-            ciorne = construiesteCerereCiorne();
-        } catch (RuntimeException e) {
-            afiseazaEroareSalvare(e.getMessage());
-            return;
-        }
-
-        // Dezactivăm butonul cât timp salvăm
-        //btnInapoiLaMese.setDisable(true);
-
-        Task<Void> task = new Task<>() {
-
-            @Override
-            protected Void call() throws Exception {
-
-                CiorneApi ciorneApi = new CiorneApi();
-                ciorneApi.salveazaCiorne(comandaId, ciorne);
-
-                return null;
-            }
-        };
-
-        task.setOnSucceeded(event -> {
-
-            //btnInapoiLaMese.setDisable(false);
-
-            System.out.println("Ciorne salvate cu succes!");
-
-            Stage stage = (Stage) listaComanda.getScene().getWindow();
-
-            // Reținem dimensiunile ferestrei actuale
-            double latime = stage.getWidth();
-            double inaltime = stage.getHeight();
-
-            afiseazaDimensiuni("COMENZI - INAINTE DE IESIRE");
-
-            // Revenim la scena meselor
-            stage.setScene(scenaMese);
-
-            stage.setWidth(latime);
-            stage.setHeight(inaltime);
-        });
-
-        task.setOnFailed(event -> {
-
-            //btnInapoiLaMese.setDisable(false);
-
-            Throwable eroare = task.getException();
-
-            eroare.printStackTrace();
-
-            afiseazaEroareSalvare(
-                    eroare.getMessage() != null
-                            ? eroare.getMessage()
-                            : "Nu s-au putut salva ciornele."
-            );
-        });
-
-        Thread thread = new Thread(task);
-        thread.setDaemon(true);
-        thread.start();
-    }
-
-    private void afiseazaEroareSalvare(String mesaj) {
-
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-
-        alert.setTitle("Eroare la salvare");
-        alert.setHeaderText("Ciornele nu au putut fi salvate.");
-        alert.setContentText(mesaj);
-
-        alert.showAndWait();
-    }
-
-    private void afiseazaDimensiuni(String moment) {
-        System.out.println("\n===== " + moment + " =====");
-
-        System.out.println("Scene: " + listaComanda.getScene().getWidth()
-                + " x " + listaComanda.getScene().getHeight());
-
-        System.out.println("Root: " + listaComanda.getScene()
-                .getRoot().getBoundsInLocal());
-
-        System.out.println("Lista comanda: " + listaComanda.getWidth()
-                + " x " + listaComanda.getHeight());
-
-        System.out.println("Container facturi: "
-                + containerFacturi.getWidth()
-                + " x " + containerFacturi.getHeight());
-    }
-
-    // metoda scrisa in 12 DEC BIG 26
-    private BigDecimal convertesteLaBigDecimal(Object valoare) {
-        BigDecimal rezultat;
-        rezultat = BigDecimal.ZERO;
-
-
-        try{
-            if (valoare instanceof BigDecimal) {
-                rezultat = (BigDecimal) valoare;
-            } else {
-                rezultat = new BigDecimal(valoare.toString());
-            }
-        }catch (NumberFormatException | NullPointerException e) {
-            System.err.println("Eroare la conversia valorii în BigDecimal: " + valoare);
-            e.printStackTrace();
-        }
-
-        return rezultat;
-    }
-
-    private List<CiornaFacturaRequestDto> construiesteCerereCiorne() {
-
-        List<CiornaFacturaRequestDto> ciorne = new ArrayList<>();
-
-        for (Node nod : containerFacturi.getChildren()) {
-
-            if (!(nod instanceof VBox factura)) {
-                continue;
-            }
-
-            Integer numarFactura = (Integer) factura.getUserData();
-
-            if (numarFactura == null) {
-                throw new IllegalStateException(
-                        "O factură nu are număr atribuit."
-                );
-            }
-
-            @SuppressWarnings("unchecked")
-            ListView<ProdusComanda> listaFactura =
-                    (ListView<ProdusComanda>) factura.getChildren().get(1);
-
-            List<CiornaFacturaLinieRequestDto> linii = new ArrayList<>();
-
-            for (ProdusComanda produs : listaFactura.getItems()) {
-
-                if (produs.getId() == null) {
-                    throw new IllegalStateException(
-                            "Un produs nu are ID-ul liniei din comandă."
-                    );
-                }
-
-                linii.add(new CiornaFacturaLinieRequestDto(
-                        Long.valueOf(produs.getId()),
-                        produs.getCantitate()
-                ));
-            }
-
-            if (!linii.isEmpty()) {
-                ciorne.add(new CiornaFacturaRequestDto(
-                        numarFactura,
-                        linii
-                ));
-            }
-        }
-        return ciorne;
-    }
-
-    private boolean esteSplitActivat() {
-        return toggleSplit.isSelected();
-    }
-
-    public void setLaFinalizareCuSucces(Runnable callback) {
-        this.laFinalizareCuSucces = callback;
-    }
 
 }

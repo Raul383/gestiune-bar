@@ -1,7 +1,6 @@
 package com.restaurant.app.service;
 
 import com.restaurant.app.entity.CiornaFactura;
-import com.restaurant.app.entity.CiornaFacturaLinie;
 import com.restaurant.app.entity.Comanda;
 import com.restaurant.app.entity.Comanda.StatusComanda;
 import com.restaurant.app.entity.ComandaLinie;
@@ -33,7 +32,6 @@ import com.restaurant.app.repository.ComandaRepository;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.Set;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
@@ -460,10 +458,10 @@ public class FacturiService {
 
         // Construim facturile definitive.
         List<Factura> facturi = creeazaFacturiDinCiorne(comanda, ciorne);
-
+        /*
         if (facturi.isEmpty()) {
             throw new IllegalStateException("Nu există facturi cu produse de salvat.");
-        }
+        }*/
 
         // Salvăm toate facturile.
         List<Factura> facturiSalvate = facturiRepository.saveAll(facturi);

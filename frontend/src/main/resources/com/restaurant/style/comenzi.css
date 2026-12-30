@@ -97,6 +97,11 @@
     -fx-background-color: #d3b092;
 }
 
+.comenzi-add-button:selected {
+    -fx-background-color: #eddbca;
+    -fx-text-fill: #38281d;
+}
+
 /* ScrollPane */
 .comenzi-scroll {
     /*

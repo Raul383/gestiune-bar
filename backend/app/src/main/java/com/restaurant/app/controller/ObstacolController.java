@@ -4,7 +4,6 @@ import com.restaurant.app.dto.ObstacolConfiguratieRequest;
 import com.restaurant.app.entity.Obstacol;
 import com.restaurant.app.service.ObstacolService;
 import org.springframework.web.bind.annotation.*;
-import com.restaurant.app.dto.ObstacolConfiguratieRequest;
 
 import java.util.List;
 
