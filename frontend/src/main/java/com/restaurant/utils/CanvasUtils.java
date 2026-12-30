@@ -35,5 +35,7 @@ public final class CanvasUtils {
         canvas.heightProperty().addListener(
             (obs, oldValue, newValue) -> onResize.run()
         );
+
+        onResize.run();
     }
 }

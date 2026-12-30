@@ -49,4 +49,12 @@ public class FacturiApi {
             parametri.put(nume, valoare.toString());
         }
     }
+
+    public CompletableFuture<Void> finalizeazaComanda(Long comandaId) {
+        return apiClient.POST(
+                "/api/facturi/comenzi/" + comandaId + "/finalizare",
+                null,
+                null
+        );
+    }
 }

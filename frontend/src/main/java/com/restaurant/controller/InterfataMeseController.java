@@ -132,6 +132,7 @@ public class InterfataMeseController implements ConstantsMese {
 
     @FXML
     public void initialize() {
+        
         ButtonHandler.configureMoveLock(btnLockMove, infoLabel);
 
         ButtonHandler.configureResizeLock(
@@ -491,6 +492,8 @@ public class InterfataMeseController implements ConstantsMese {
                         controller.incarcaCiorne(date.ciorne());
                         controller.setScenaMese(scenaMese);
                         controller.setMasaId(masaId);
+
+                        controller.setLaFinalizareCuSucces(this::incarcaMeseCuComenziActive);
 
                         stage.setScene(new Scene(
                                 root,

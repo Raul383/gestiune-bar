@@ -1,11 +1,23 @@
 package com.restaurant.app.service;
 
+import com.restaurant.app.entity.CiornaFactura;
+import com.restaurant.app.entity.CiornaFacturaLinie;
+import com.restaurant.app.entity.Comanda;
+import com.restaurant.app.entity.Comanda.StatusComanda;
+import com.restaurant.app.entity.ComandaLinie;
 import com.restaurant.app.entity.Factura;
 import com.restaurant.app.repository.FacturiRepository;
+import com.restaurant.app.repository.NumerotareFacturaRepository;
+
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.restaurant.app.repository.CiornaFacturaRepository;
+import com.restaurant.app.repository.CiornaFacturaLinieRepository;
+import com.restaurant.app.repository.ComandaLinieRepository;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +28,7 @@ import java.time.LocalDateTime;
 
 import com.restaurant.app.dto.FacturaRequest;
 import com.restaurant.app.entity.LinieFactura;
+import com.restaurant.app.entity.NumerotareFactura;
 import com.restaurant.app.repository.ComandaRepository;
 
 import java.math.BigDecimal;
@@ -32,9 +45,41 @@ public class FacturiService {
     private final FacturiRepository facturiRepository;
     private final ComandaRepository comandaRepository;
 
-    public FacturiService(FacturiRepository facturiRepository, ComandaRepository comandaRepository) {
+    private final CiornaFacturaRepository ciornaFacturaRepository;
+    private final CiornaFacturaLinieRepository ciornaFacturaLinieRepository;
+    private final ComandaLinieRepository comandaLinieRepository;
+
+    private final NumerotareFacturaRepository numerotareFacturaRepository;
+
+    @Value("${restaurant.factura.seria}")
+    private String seriaFactura;
+
+    @Value("${restaurant.factura.numar-start}")
+    private Long numarStart;
+
+    @Value("${restaurant.vanzator.denumire}")
+    private String vanzatorDenumire;
+
+    @Value("${restaurant.vanzator.cui}")
+    private String vanzatorCui;
+
+    @Value("${restaurant.vanzator.adresa}")
+    private String vanzatorAdresa;
+
+    public FacturiService(
+            FacturiRepository facturiRepository,
+            ComandaRepository comandaRepository,
+            CiornaFacturaRepository ciornaFacturaRepository,
+            CiornaFacturaLinieRepository ciornaFacturaLinieRepository,
+            ComandaLinieRepository comandaLinieRepository,
+            NumerotareFacturaRepository numerotareFacturaRepository) {
+
         this.facturiRepository = facturiRepository;
         this.comandaRepository = comandaRepository;
+        this.ciornaFacturaRepository = ciornaFacturaRepository;
+        this.ciornaFacturaLinieRepository = ciornaFacturaLinieRepository;
+        this.comandaLinieRepository = comandaLinieRepository;
+        this.numerotareFacturaRepository = numerotareFacturaRepository;
     }
 
     public List<Factura> cautaFacturi(String seria, String numar, String client,
@@ -240,7 +285,7 @@ public class FacturiService {
 
         // Asociem produsul cu factura și comanda
         linieFactura.setFactura(factura);
-        linieFactura.setIdComanda(factura.getComandaId());
+        linieFactura.setIdComanda(factura.getComanda().getId());
         linieFactura.setNumarLinie(numarLinie);
 
         // Completăm informațiile produsului
@@ -273,10 +318,99 @@ public class FacturiService {
 
     @Transactional
     public Factura salveazaFactura(FacturaRequest request) {
-
-        // Validăm datele și creăm factura
         valideazaFactura(request);
+
         Factura factura = creeazaFactura(request);
+        adaugaLiniiSiCalculeazaTotaluri(factura, request.linii());
+
+        return facturiRepository.save(factura);
+    }
+
+    private String genereazaNumarFactura() {
+        NumerotareFactura numerotare = numerotareFacturaRepository
+                .findBySeriaForUpdate(seriaFactura)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Numerotarea facturilor nu este inițializată pentru seria "
+                                + seriaFactura
+                ));
+
+        long numarNou = numerotare.getUltimulNumar() + 1;
+        numerotare.setUltimulNumar(numarNou);
+
+        numerotareFacturaRepository.save(numerotare);
+
+        return String.valueOf(numarNou);
+    }
+
+    private void verificaRepartizareaCompleta(Long comandaId) {
+        List<ComandaLinie> liniiComanda =
+                comandaLinieRepository.findByComandaIdWithMeniu(comandaId);
+
+        for (ComandaLinie linie : liniiComanda) {
+            BigDecimal cantitateRepartizata =
+                    ciornaFacturaLinieRepository.cantitateRepartizata(linie.getId());
+
+            if (cantitateRepartizata.compareTo(linie.getCantitate()) != 0) {
+                throw new IllegalStateException(
+                        "Nu toate produsele au fost repartizate în facturi."
+                );
+            }
+        }
+    }
+
+    private List<Factura> creeazaFacturiDinCiorne(
+            Comanda comanda,
+            List<CiornaFactura> ciorne) {
+
+        List<Factura> facturi = new ArrayList<>();
+
+        for (CiornaFactura ciorna : ciorne) {
+
+            // Ignorăm ciornele fără produse.
+            if (ciorna.getLinii() == null || ciorna.getLinii().isEmpty()) {
+                continue;
+            }
+
+            Factura factura = new Factura();
+
+            factura.setComanda(comanda);
+            factura.setSeria(seriaFactura);
+            factura.setNumar(genereazaNumarFactura());
+            factura.setDataPrestarii(LocalDateTime.now());
+
+            factura.setVanzatorDenumire(vanzatorDenumire);
+            factura.setVanzatorCui(vanzatorCui);
+            factura.setVanzatorAdresa(vanzatorAdresa);
+
+            factura.setCumparatorCnp("0000000000000");
+            factura.setCumparatorDenumire("Client Restaurant");
+            factura.setCumparatorAdresa(" ");
+
+            factura.setMetodaPlata("ZZZ");
+
+            // Transformăm liniile ciornei în linii pentru factura definitivă.
+            List<FacturaRequest.Linie> liniiRequest = ciorna.getLinii().stream()
+                    .map(linie -> new FacturaRequest.Linie(
+                            linie.getDenumireProdus(),
+                            linie.getCantitate(),
+                            linie.getPretUnitar(),
+                            linie.getCotaTva(),
+                            null
+                    ))
+                    .toList();
+
+            // Creăm liniile și calculăm totalurile folosind logica existentă.
+            adaugaLiniiSiCalculeazaTotaluri(factura, liniiRequest);
+
+            facturi.add(factura);
+        }
+
+        return facturi;
+    }
+
+    private void adaugaLiniiSiCalculeazaTotaluri(
+        Factura factura,
+        List<FacturaRequest.Linie> linii) {
 
         BigDecimal totalFaraTva = BigDecimal.ZERO;
         BigDecimal totalTva = BigDecimal.ZERO;
@@ -284,32 +418,63 @@ public class FacturiService {
 
         int numarLinie = 1;
 
-        // Parcurgem produsele facturii
-        for (FacturaRequest.Linie linie : request.linii()) {
+        for (FacturaRequest.Linie linie : linii) {
 
             LinieFactura linieFactura = creeazaLinieFactura(
                     factura,
                     linie,
-                    numarLinie
+                    numarLinie++
             );
 
-            // Adăugăm produsul pe factură
             factura.getLinii().add(linieFactura);
 
-            // Actualizăm totalurile facturii
             totalFaraTva = totalFaraTva.add(linieFactura.getValoareFaraTva());
             totalTva = totalTva.add(linieFactura.getValoareTva());
             totalPlata = totalPlata.add(linieFactura.getTotalLinie());
-
-            numarLinie++;
         }
 
-        // Setăm totalurile finale
         factura.setTotalFaraTva(totalFaraTva);
         factura.setTotalTva(totalTva);
         factura.setTotalPlata(totalPlata);
+    }
 
-        // Salvăm factura împreună cu produsele sale
-        return facturiRepository.save(factura);
+    @Transactional
+    public List<Factura> finalizeazaComanda(Long comandaId) {
+
+        // Blocăm comanda pentru a preveni finalizări simultane.
+        Comanda comanda = comandaRepository.findByIdForUpdate(comandaId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Comanda nu a fost găsită."
+                ));
+
+        if (comanda.getStatus() != StatusComanda.deschisa) {
+            throw new IllegalStateException("Comanda nu mai este deschisă.");
+        }
+
+        // Verificăm dacă toate produsele au fost repartizate.
+        verificaRepartizareaCompleta(comandaId);
+
+        // Încărcăm ciornele salvate.
+        List<CiornaFactura> ciorne =
+                ciornaFacturaRepository.findByComandaIdOrderByNumarCiornaAsc(comandaId);
+
+        // Construim facturile definitive.
+        List<Factura> facturi = creeazaFacturiDinCiorne(comanda, ciorne);
+
+        if (facturi.isEmpty()) {
+            throw new IllegalStateException("Nu există facturi cu produse de salvat.");
+        }
+
+        // Salvăm toate facturile.
+        List<Factura> facturiSalvate = facturiRepository.saveAll(facturi);
+
+        // Ștergem ciornele după salvarea facturilor.
+        ciornaFacturaRepository.deleteByComandaId(comandaId);
+
+        // Închidem comanda.
+        comanda.setStatus(StatusComanda.inchisa);
+        comandaRepository.save(comanda);
+
+        return facturiSalvate;
     }
 }

@@ -2,6 +2,7 @@ package com.restaurant.controller;
 
 import com.restaurant.api.ApiClient;
 import com.restaurant.api.ComandaApi;
+import com.restaurant.api.FacturiApi;
 import com.restaurant.api.MeniuApi;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
@@ -30,6 +31,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.ToggleButton;
@@ -63,8 +65,10 @@ public class ComenziController {
     @FXML
     private ToggleButton toggleSplit;
 
-    private final DragAndDropHandler dragAndDropHandler =
-            new DragAndDropHandler();
+    private final DragAndDropHandler dragAndDropHandler = new DragAndDropHandler();
+
+    private final FacturiApi facturiApi = new FacturiApi(new ApiClient());
+    private final CiorneApi ciorneApi = new CiorneApi();
 
     private int numarFacturi = 0;
 
@@ -74,6 +78,8 @@ public class ComenziController {
     private Long masaId;
     private Comanda comandaCurenta;
     private boolean navigareInCurs;
+
+    private Runnable laFinalizareCuSucces;
 
     private List<ProdusComanda> produseComandaInitiale = List.of();
 
@@ -263,7 +269,70 @@ public class ComenziController {
 
         @FXML
     private void salveazaFacturi() {
-        System.out.println("Jefrey Epstein");
+        // Verificăm dacă au rămas produse nerepartizate.
+        if (!listaComanda.getItems().isEmpty()) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Facturi incomplete");
+            alert.setHeaderText("Nu toate produsele au fost repartizate.");
+            alert.setContentText("Mai există produse care trebuie alocate facturilor.");
+            alert.showAndWait();
+            return;
+        }
+
+        Alert confirmare = new Alert(Alert.AlertType.CONFIRMATION);
+        confirmare.setTitle("Confirmare salvare");
+        confirmare.setHeaderText("Finalizezi facturarea?");
+        confirmare.setContentText(
+                "Facturile vor fi salvate definitiv, iar comanda va fi închisă."
+        );
+
+        if (confirmare.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
+
+        // Salvăm mai întâi ciornele actuale.
+        ruleaza(
+                () -> {
+                    ciorneApi.salveazaCiorne(
+                            comandaId,
+                            construiesteCerereCiorne()
+                    );
+                    return null;
+                },
+                rezultat -> {
+
+                    // După salvarea ciornelor, finalizăm comanda.
+                    facturiApi.finalizeazaComanda(comandaId)
+                                .whenComplete((raspuns, eroare) ->
+                                        Platform.runLater(() -> {
+                                            if (eroare != null) {
+                                                Alert alert = new Alert(Alert.AlertType.ERROR);
+                                                alert.setTitle("Eroare la salvare");
+                                                alert.setHeaderText("Facturile nu au putut fi salvate.");
+                                                alert.setContentText(eroare.getMessage());
+                                                alert.showAndWait();
+
+                                                eroare.printStackTrace();
+                                                return;
+                                            }
+
+                                            Stage stage = (Stage) listaComanda.getScene().getWindow();
+                                            double latime = stage.getWidth();
+                                            double inaltime = stage.getHeight();
+
+                                            stage.setScene(scenaMese);
+
+                                            stage.setWidth(latime);
+                                            stage.setHeight(inaltime);
+
+
+                                            if (laFinalizareCuSucces != null) {
+                                                laFinalizareCuSucces.run();
+                                            }
+                                        })
+                                );
+                }
+        );
     }
     
 
@@ -373,12 +442,7 @@ public class ComenziController {
             Label labelTotal) {
 
         Runnable actualizeaza = () -> {
-
-            BigDecimal total = BigDecimal.ZERO;
-
-            for (ProdusComanda produs : produse) {
-                total = total.add(produs.getPret());
-            }
+            BigDecimal total = calculeazaTotal(produse);
 
             labelTotal.setText(
                     "Total: " + total.toPlainString() + " lei"
@@ -391,6 +455,18 @@ public class ComenziController {
         );
 
         actualizeaza.run();
+    }
+
+    private BigDecimal calculeazaTotal(
+            ObservableList<ProdusComanda> produse) {
+
+        BigDecimal total = BigDecimal.ZERO;
+
+        for (ProdusComanda produs : produse) {
+            total = total.add(produs.getPret());
+        }
+
+        return total;
     }
 
     public void setMasaId(Long masaId) {
@@ -643,17 +719,22 @@ public class ComenziController {
                 ));
             }
 
-            ciorne.add(new CiornaFacturaRequestDto(
-                    numarFactura,
-                    linii
-            ));
+            if (!linii.isEmpty()) {
+                ciorne.add(new CiornaFacturaRequestDto(
+                        numarFactura,
+                        linii
+                ));
+            }
         }
-
         return ciorne;
     }
 
     private boolean esteSplitActivat() {
         return toggleSplit.isSelected();
+    }
+
+    public void setLaFinalizareCuSucces(Runnable callback) {
+        this.laFinalizareCuSucces = callback;
     }
 
 }
