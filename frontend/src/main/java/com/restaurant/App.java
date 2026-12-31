@@ -48,7 +48,7 @@ public class App extends Application {
         stage.setTitle("Gestiune Bar");
         stage.setMinWidth(1200);
         stage.setMinHeight(700);
-        stage.getIcons().add(new Image(App.class.getResourceAsStream("/com/restaurant/icon/icon_awesome.png")));
+        stage.getIcons().add(new Image(App.class.getResourceAsStream("/com/restaurant/icon/icon_awesome_alpha.png")));
         stage.show();
     }
 
