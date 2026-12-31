@@ -207,6 +207,23 @@ INSERT INTO Risipa (inventar_id, data_risipa, cantitate, unitate_masura, motiv) 
                                                                                     (14, '2026-11-26', 0.500, 'kg', 'expirat'),
                                                                                     (15, '2026-11-27', 0.200, 'kg', 'expirat');
 
-INSERT INTO ConfiguratieRestaurant (id, lungime, inaltime) VALUES (1, 8.00, 12.00);
+
+
+-- Imaginile produselor din meniu
+UPDATE Meniu SET imagine = 'bere-draft.jpg' WHERE id = 1;
+UPDATE Meniu SET imagine = 'bere-corona.jpg' WHERE id = 2;
+UPDATE Meniu SET imagine = 'gin-tonic.jpg' WHERE id = 3;
+UPDATE Meniu SET imagine = 'mohito.jpg' WHERE id = 4;
+UPDATE Meniu SET imagine = 'aperol.jpg' WHERE id = 5;
+UPDATE Meniu SET imagine = 'wisky-cola.jpg' WHERE id = 6;
+UPDATE Meniu SET imagine = 'vodka.jpg' WHERE id = 7;
+UPDATE Meniu SET imagine = 'red-wine.jpg' WHERE id = 8;
+UPDATE Meniu SET imagine = 'cola.jpg' WHERE id = 9;
+UPDATE Meniu SET imagine = 'carbonated-water.jpg' WHERE id = 10;
+UPDATE Meniu SET imagine = 'lemonade.jpg' WHERE id = 11;
+UPDATE Meniu SET imagine = 'espresso.jpg' WHERE id = 12;
+UPDATE Meniu SET imagine = 'nachos.jpg' WHERE id = 13;
+UPDATE Meniu SET imagine = 'platter.jpg' WHERE id = 14;
+UPDATE Meniu SET imagine = 'salted-nuts.jpg' WHERE id = 15;
 
 COMMIT;
