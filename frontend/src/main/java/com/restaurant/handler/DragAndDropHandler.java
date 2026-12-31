@@ -115,7 +115,7 @@ public class DragAndDropHandler {
             event.consume();
         });
     }
-
+/* 
     private ListView<ProdusComanda> gasesteSursa(String idProdus) {
 
         for (ListView<ProdusComanda> lista : liste.keySet()) {
@@ -127,7 +127,7 @@ public class DragAndDropHandler {
 
         return null;
     }
-
+*/
     private ProdusComanda gasesteProdus(
             ListView<ProdusComanda> lista,
             String idProdus) {
@@ -141,14 +141,14 @@ public class DragAndDropHandler {
 
         return null;
     }
-
+/*
     private boolean contineProdus(
             ListView<ProdusComanda> lista,
             String idProdus) {
 
         return gasesteProdus(lista, idProdus) != null;
     }
-
+*/
     public void setToggleSplit(ToggleButton toggleSplit) {
         this.toggleSplit = toggleSplit;
     }

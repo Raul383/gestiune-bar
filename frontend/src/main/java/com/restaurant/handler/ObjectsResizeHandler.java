@@ -23,7 +23,6 @@ public class ObjectsResizeHandler {
 
     private boolean actualizareSlidere = false;
 
-    private boolean resizeEnabled = true;
 
     public ObjectsResizeHandler(
             HartaRestaurant hartaRestaurant,
@@ -215,7 +214,6 @@ public class ObjectsResizeHandler {
 
 
     public void setResizeEnabled(boolean enabled) {
-        this.resizeEnabled = enabled;
         sliderRaza.setDisable(!enabled);
         sliderLungime.setDisable(!enabled);
         sliderLatime.setDisable(!enabled);

@@ -32,6 +32,17 @@ public class RestaurantRenderer {
         }
     }
 
+    public static void drawShape(
+            GraphicsContext gc,
+            Shape shape,
+            RestaurantTransform transform,
+            Color color) {
+            
+        gc.setStroke(color);
+        drawShape(gc, shape, transform);
+    }
+
+
     public static void drawRestaurant(
             Canvas canvas,
             HartaRestaurant restaurant,
@@ -81,7 +92,12 @@ public class RestaurantRenderer {
         gc.setLineWidth(2);
 
         for (Shape obstacol : restaurant.getObstacole()) {
-            drawShape(gc, obstacol, transform);
+            Color culoare = Color.rgb(50, 50, 50, 0.3);
+
+            coloreazaElement(gc, obstacol, transform, culoare);
+            
+            culoare = Color.rgb(0, 0, 0, 1);
+            drawShape(gc, obstacol, transform, culoare);
         }
 
         // Desenăm mesele cu albastru
@@ -93,8 +109,11 @@ public class RestaurantRenderer {
                             ? Color.rgb(255, 100, 100, 0.3)
                             : Color.rgb(100, 210, 130, 0.3);
 
-            coloreazaMasa(gc, masa, transform, culoare);
-            drawShape(gc, masa, transform);
+            coloreazaElement(gc, masa, transform, culoare);
+
+            culoare = Color.rgb((int) (255 * culoare.getRed()), (int)( 255 * culoare.getGreen() ),(int)( 255 * culoare.getBlue()), 1.0 );
+
+            drawShape(gc, masa, transform, culoare);
             MASA_TEXT_HANDLER.draw(gc, masa, transform);
         }
 
@@ -141,15 +160,15 @@ public class RestaurantRenderer {
         }
     }
 
-    private static void coloreazaMasa(
+    private static void coloreazaElement(
             GraphicsContext gc,
-            Shape masa,
+            Shape element,
             RestaurantTransform transform,
             Color culoare) {
 
         gc.setFill(culoare);
 
-        if (masa instanceof Circle circle) {
+        if (element instanceof Circle circle) {
             Point center = transform.metersToPixels(
                     circle.getX(),
                     circle.getY()
@@ -166,7 +185,7 @@ public class RestaurantRenderer {
                     radius * 2
             );
 
-        } else if (masa instanceof Rectangle rectangle) {
+        } else if (element instanceof Rectangle rectangle) {
             Point topLeft = transform.metersToPixels(
                     rectangle.getXMin(),
                     rectangle.getYMin()

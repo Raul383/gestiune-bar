@@ -3,6 +3,7 @@ package com.restaurant.renderer;
 import com.restaurant.model.Circle;
 import com.restaurant.model.Point;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.paint.Color;
 
 public class CircleRender implements ShapeRenderer<Circle> {
 
@@ -27,5 +28,16 @@ public class CircleRender implements ShapeRenderer<Circle> {
             radius * 2,
             radius * 2
         );
+    }
+
+    public void draw(
+            GraphicsContext gc,
+            Circle circle,
+            RestaurantTransform transform,
+            Color color) {
+
+        gc.setStroke(color);
+        draw(gc, circle, transform);
+
     }
 }
