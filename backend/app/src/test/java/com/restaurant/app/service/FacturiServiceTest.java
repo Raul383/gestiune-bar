@@ -3,7 +3,6 @@ package com.restaurant.app.service;
 import com.restaurant.app.dto.FacturaRequest;
 import com.restaurant.app.entity.Comanda;
 import com.restaurant.app.entity.Factura;
-import com.restaurant.app.entity.LinieFactura;
 import com.restaurant.app.repository.ComandaRepository;
 import com.restaurant.app.repository.FacturiRepository;
 import org.junit.jupiter.api.Test;

@@ -11,9 +11,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import com.restaurant.app.dto.ObstacolConfiguratieRequest;
 import java.util.Set;
-import java.util.stream.Collectors;
+
 
 @Service
 public class ObstacolService {
